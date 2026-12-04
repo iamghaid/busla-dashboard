@@ -24,5 +24,5 @@ for k, (i, r) in enumerate(te.iterrows()):
 cols = ["id","age","veh_age","power","region","tenure","contracts","pay","last","offer","tech","market","nw","p","p_new","g","now","after","left","why"]
 meta = dict(n=len(rows), train=int(len(g["fit"]) + len(g["val"])), auc=round(float(roc_auc_score(te.lapse, te.p)), 3), risk_cut=round(risk_cut, 4),
             base_p=round(float(1/(1+np.exp(-C[0, -1]))), 4), lapse_rate=round(float(te.lapse.mean()), 4))
-json.dump(dict(meta=meta, cols=cols, rows=rows), open("/home/claude/busla_proto/full.json", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(dict(meta=meta, cols=cols, rows=rows), open("full.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(meta, pd.Series(dec).value_counts().to_dict(), round(now.sum()), round(after.sum()))
