@@ -1,0 +1,69 @@
+{
+ "customers": 23060,
+ "test": 6918,
+ "lapse_rate": 0.1281,
+ "auc": 0.605,
+ "top10_lapse": 0.211,
+ "bottom10_lapse": 0.0549,
+ "underpriced_share": 0.3375,
+ "expected_margin_now": 106026,
+ "expected_margin_busla": 119178,
+ "profit_at_risk_protect": 9929,
+ "risk_cut": 0.169,
+ "groups": {
+  "raise": {
+   "customers": 2306.0,
+   "margin_now": -12927.5764,
+   "margin_busla": 0.0,
+   "lapse_pred": 0.1053,
+   "lapse_actual": 0.1041,
+   "avg_margin": -6.3076
+  },
+  "letgo": {
+   "customers": 3.0,
+   "margin_now": -223.9171,
+   "margin_busla": 0.0,
+   "lapse_pred": 0.1084,
+   "lapse_actual": 0.0,
+   "avg_margin": -84.6133
+  },
+  "protect": {
+   "customers": 1221.0,
+   "margin_now": 33729.614,
+   "margin_busla": 33729.614,
+   "lapse_pred": 0.2256,
+   "lapse_actual": 0.1941,
+   "avg_margin": 35.7561
+  },
+  "keep": {
+   "customers": 3388.0,
+   "margin_now": 85448.3163,
+   "margin_busla": 85448.3163,
+   "lapse_pred": 0.1101,
+   "lapse_actual": 0.1207,
+   "avg_margin": 28.5039
+  }
+ },
+ "lapse_by_price_change": [
+  {
+   "band": "down",
+   "mean": 0.1416,
+   "size": 2478
+  },
+  {
+   "band": "same",
+   "mean": 0.128,
+   "size": 19331
+  },
+  {
+   "band": "up_0_20",
+   "mean": 0.1158,
+   "size": 406
+  },
+  {
+   "band": "up_20plus",
+   "mean": 0.097,
+   "size": 845
+  }
+ ]
+}

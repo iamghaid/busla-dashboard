@@ -1,0 +1,5 @@
+grp,grp_ar,grp_en,customers,margin_now,margin_busla,lapse_pred,lapse_actual,avg_margin
+raise,خاسر: ارفع للسعر الفني,Losing: raise to technical price,2306,-12928,0,0.105,0.104,-6.3
+letgo,خاسر جدًا: لا تجدد بخسارة,Deep loss: don't renew at a loss,3,-224,0,0.108,0.0,-84.6
+protect,رابح وقد يغادر: احمِه,Profitable but may leave: protect,1221,33730,33730,0.226,0.194,35.8
+keep,رابح ومستقر: حافظ,Profitable and stable: keep,3388,85448,85448,0.11,0.121,28.5

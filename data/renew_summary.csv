@@ -1,0 +1,2 @@
+customers,test,lapse_rate,auc,top10_lapse,bottom10_lapse,underpriced_share,margin_now,margin_busla,margin_gain,margin_gain_pct,profit_at_risk
+23060,6918,0.1281,0.605,0.211,0.0549,0.3375,106026,119178,13152,0.124,9929
