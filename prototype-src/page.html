@@ -60,7 +60,7 @@ bdi{unicode-bidi:isolate}
 .tabs .note{margin-inline-start:auto;font-size:12.5px;color:var(--ink3);padding-bottom:11px}
 
 /* main */
-.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 330px;gap:0}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0}
 .col{min-height:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--line)}
 .col:first-child{border-inline-start:0}
 .ch{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;flex:none}
@@ -112,17 +112,17 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
 .decbox i{width:12px;height:12px;border-radius:3px;margin-top:5px}
 .decbox b{font-size:15px}.decbox p{grid-column:2;margin:0;font-size:13.5px;color:var(--ink2);line-height:1.6}
 .lbl{font-size:12.5px;color:var(--ink2);margin:14px 0 4px;display:flex;justify-content:space-between}
-.ladder{position:relative;direction:ltr;height:100px;margin:0 6px}
-.ladder .axis{position:absolute;left:0;right:0;top:50px;height:6px;border-radius:3px;display:flex;overflow:hidden}
+.ladder{position:relative;direction:ltr;height:122px;margin:0 6px}
+.ladder .axis{position:absolute;left:0;right:0;top:70px;height:6px;border-radius:3px;display:flex;overflow:hidden}
 .ladder .lo{background:color-mix(in srgb,var(--bad) 20%,transparent)}.ladder .hi{background:color-mix(in srgb,var(--ok) 20%,transparent);flex:1}
-.mk{position:absolute;top:53px;transform:translate(-50%,-50%)}
+.mk{position:absolute;top:73px;transform:translate(-50%,-50%)}
 .mk.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--bg)}
 .mk.cost{width:2px;height:26px;background:var(--bad)}
 .mk.mkt{width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:var(--ink3)}
 .lab{position:absolute;transform:translateX(-50%);font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;direction:rtl;color:var(--ink2)}
 .lab b{display:block;font-size:12.5px;color:var(--ink)}
-.lab.u1{bottom:60px}.lab.u2{bottom:86px}.lab.d1{top:68px}
-.arw{position:absolute;top:52px;height:3px;background:var(--brand)}
+.lab.u1{bottom:60px}.lab.u2{bottom:90px}.lab.d1{top:88px}
+.arw{position:absolute;top:72px;height:3px;background:var(--brand)}
 .zone{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin:0 6px}
 .std{border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .std .row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 10px;border-top:1px solid var(--line);font-size:13px}
@@ -141,7 +141,13 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
 .truth{font-size:12px;color:var(--ink3);margin-top:10px}
 
 /* assistant */
-.as{background:var(--soft)}
+.as{background:var(--soft);position:fixed;z-index:20;top:calc(59px + env(safe-area-inset-top,0px));bottom:0;left:0;width:min(400px,100vw);border-inline-start:0!important;border-right:1px solid var(--line);box-shadow:8px 0 30px -12px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden}
+.as.open{transform:none;visibility:visible}
+.as .msgs{overflow:auto!important}
+.as .x{margin-inline-start:auto;border:1px solid var(--line2);background:var(--panel);border-radius:6px;width:30px;height:30px;display:grid;place-items:center}
+.fab{position:fixed;z-index:15;left:max(20px,env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 14px;border-radius:22px;border:0;background:var(--brand);color:var(--brand-ink);font-weight:700;box-shadow:0 6px 20px -6px rgba(0,0,0,.35)}
+.fab .av{background:transparent;width:auto;height:auto}
+.fab.hide{display:none}
 .as .ch{border-bottom:1px solid var(--line)}
 .av{width:22px;height:22px;border-radius:5px;background:var(--brand);display:grid;place-items:center;flex:none}
 .msgs{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -176,10 +182,9 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
 .big{font-size:30px;font-weight:900;line-height:1}
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;font-size:13px;z-index:9;max-width:90vw}
 
-@media (max-width:1400px){.hide-m{display:none}.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 300px}}
-@media (max-width:1180px){.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.as{grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--line);min-height:420px}}
+@media (max-width:1400px){.hide-m{display:none}}
 @media (max-width:1180px),(max-height:700px){html,body{height:auto}body{display:block}.main{display:grid}.tblw,.file,.msgs{overflow:visible}.col{min-height:auto}}
-@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.col{border-inline-start:0;border-top:1px solid var(--line)}.col:first-child{border-top:0}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-inline-start:0;padding-inline-start:0;border-bottom:1px solid var(--line)}.top{flex-wrap:wrap;height:auto;padding-block:10px}.ctx{display:none}.hide-s{display:none}.cos{grid-template-columns:minmax(0,1fr)}.col:first-child .ch,.col:first-child .tool,.col:first-child .pg,.col:first-child .active{padding-inline-start:0}.ch,.tool,.pg,.file,.active{padding-inline:0}.tblw{overflow-x:auto}.tabs{overflow-x:auto}.tabs .note{display:none}}
+@media (max-width:860px){.as{top:0;padding-top:env(safe-area-inset-top,0px)}.main{grid-template-columns:minmax(0,1fr)}.col{border-inline-start:0;border-top:1px solid var(--line)}.col:first-child{border-top:0}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-inline-start:0;padding-inline-start:0;border-bottom:1px solid var(--line)}.top{flex-wrap:wrap;height:auto;padding-block:10px}.ctx{display:none}.hide-s{display:none}.cos{grid-template-columns:minmax(0,1fr)}.col:first-child .ch,.col:first-child .tool,.col:first-child .pg,.col:first-child .active{padding-inline-start:0}.ch,.tool,.pg,.file,.active{padding-inline:0}.tblw{overflow-x:auto}.tabs{overflow-x:auto}.tabs .note{display:none}}
 </style>
 
 <header class="top gut">
@@ -193,10 +198,10 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
  <button class="btn" id="b-imp" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L7 8m5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>استيراد CSV</button>
  <button class="btn" id="b-exp" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>تصدير القرارات</button>
  <button class="btn pri" id="b-ia" type="button">تقرير الأسس لهيئة التأمين</button>
+ <button class="btn" id="fab" type="button" aria-controls="asst" aria-expanded="false" style="background:var(--brand-t);border-color:transparent;color:var(--brand);font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z" fill="currentColor"/></svg>مساعد بوصلة</button>
  <button class="icon" id="theme" type="button" aria-label="الوضع الفاتح أو الداكن"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
 </header>
 
-<section class="figs gut" id="figs"></section>
 
 <nav class="tabs gut" role="tablist">
  <button class="on" data-t="reg" role="tab">قائمة التجديد</button>
@@ -218,8 +223,8 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
   <div class="pg" id="pg"></div>
  </section>
  <section class="col"><div class="ch"><h2>ملف العميل</h2><span class="meta" id="fmeta"></span></div><div class="file" id="file-v"></div><div class="fact-bar" id="file-a"></div></section>
- <section class="col as">
-  <div class="ch"><span class="av"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z" fill="var(--brand-ink)"/></svg></span><h2>مساعد بوصلة</h2><span class="meta">يشرح وينفّذ</span></div>
+ <section class="col as" id="asst" aria-label="مساعد بوصلة">
+  <div class="ch"><span class="av"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z" fill="var(--brand-ink)"/></svg></span><h2>مساعد بوصلة</h2><span class="meta">يشرح وينفّذ</span><button class="x" id="as-x" type="button" aria-label="إغلاق المساعد">✕</button></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
   <div class="sug" id="sug"></div>
   <form class="ask" id="ask"><input id="askq" placeholder="اسأل أو اطلب، مثل: اعرض اللي مغادرتهم فوق 30%" aria-label="اسأل المساعد" autocomplete="off"><button class="btn pri" type="submit">إرسال</button></form>
@@ -274,7 +279,7 @@ const PER=10;
 function standards(r,price){
  price=price??r.nw;const withDed=r.g==="deduct"&&price>=r.nw-0.5;
  return [
-  {t:"أسعار عادلة وغير مبالغ فيها",ok:price<=r.tech+0.5&&price<=Math.max(r.offer,r.last*CAP)+0.5,n:price>r.tech+0.5?"أعلى من السعر الفني":price>Math.max(r.offer,r.last*CAP)+0.5?"فوق سقف 20%":"لا يتجاوز الفني ولا السقف"},
+  {t:"أسعار عادلة وغير مبالغ فيها",ok:price<=r.offer+0.5||(price<=r.tech+0.5&&price<=Math.max(r.offer,r.last*CAP)+0.5),n:price<=r.offer+0.5?"بلا رفع":price>r.tech+0.5?"أعلى من السعر الفني":price>Math.max(r.offer,r.last*CAP)+0.5?"فوق سقف 20%":"لا يتجاوز الفني ولا السقف"},
   {t:"لا يهبط عن المستوى الفني",ok:price>=r.tech-0.5||withDed||(r.g!=="raise"&&r.g!=="deduct"&&r.offer>=r.tech-0.5),n:price>=r.tech-0.5?"يغطي الكلفة":withDed?"يغطي الكلفة مع التحمّل":"أقل من الكلفة"},
   {t:"مبني على أسس اكتوارية",ok:true,n:"الكلفة من السعر الفني"},
   {t:"بيانات وتجارب موثوقة",ok:true,n:`مختبر على ${META.n.toLocaleString("en")} عميل`},
@@ -288,7 +293,7 @@ function figs(){
  const c=g=>ALL.filter(r=>r.g===g).length,act=ALL.filter(r=>r.g!=="keep");
  const a=ALL.reduce((s,r)=>s+(r.now||0),0),b=ALL.reduce((s,r)=>s+(r.after??r.now??0),0);
  const done=act.filter(r=>status.has(r.id)).length;
- $("figs").innerHTML=`
+ if($("figs"))$("figs").innerHTML=`
  <div class="fig"><div class="k">عملاء يجددون هذه الدورة</div><div class="v">${num(ALL.length)}</div></div>
  <div class="fig"><div class="k">سعرهم أقل من كلفتهم</div><div class="v">${num(c("raise")+c("deduct"))} <small>${pct((c("raise")+c("deduct"))/ALL.length)}</small></div></div>
  <div class="fig"><div class="k">رابحون معرّضون للمغادرة</div><div class="v">${num(c("protect"))} <small>${pct(c("protect")/ALL.length)}</small></div></div>
@@ -455,7 +460,7 @@ const stamp=()=>new Date().toISOString().slice(0,10);
 $("b-exp").onclick=()=>{const v=filtered();dl(`busla-decisions-${stamp()}.csv`,[["customer_id","decision","current_price_sar","proposed_price_sar","technical_price_sar","margin_pct","churn_prob","status","ia_standards_met"],...v.map(r=>{const p=final.get(r.id)??r.nw,s=status.get(r.id);return [r.id,DEC[r.g].t,Math.round(r.offer),Math.round(p),Math.round(r.tech),(r.marg*100).toFixed(1),r.p??"",s==="a"?"معتمد":s==="x"?"مرفوض":s==="m"?"معدّل":r.g==="keep"?"لا إجراء":"بانتظار",stdOk(r,p)+"/6"]})])};
 $("b-ia").onclick=()=>{const v=ALL.filter(r=>r.g!=="keep"||status.has(r.id));const H=["customer_id","decision","current_price_sar","final_price_sar","technical_price_sar","market_price_sar","basis",...[1,2,3,4,5,6].map(i=>"std"+i),"status"];
  dl(`busla-ia-pricing-basis-${stamp()}.csv`,[["# تقرير أسس التسعير: بوصلة · معايير هيئة التأمين لتسعير المركبات الستة"],["# القواعد: الرفع حتى السعر الفني فقط، بسقف 20% عن سعر السنة الماضية، والباقي بالتحمّل؛ لا جنس ولا رفع بسبب الولاء؛ القرار النهائي للاكتواري"],[`# النموذج: LightGBM للمغادرة، مختبر على ${META.n} عميل لم يرهم (AUC ${META.auc})`],H,...v.map(r=>{const p=final.get(r.id)??r.nw,S=standards(r,p),s=status.get(r.id);return [r.id,DEC[r.g].t,Math.round(r.offer),Math.round(p),Math.round(r.tech),Math.round(r.market),verdict(r).replace(/<[^>]+>/g,""),...S.map(x=>x.ok?"نعم":"لا"),s==="a"?"معتمد":s==="x"?"مرفوض":s==="m"?"معدّل":"بانتظار"]})])};
-$("b-imp").onclick=()=>{MS.push({h:`استيراد ملف CSV: الأعمدة المطلوبة <bdi dir="ltr">id, age, veh_age, last, offer, tech, market</bdi>، واختياري <bdi dir="ltr">p</bdi> (احتمال المغادرة من نموذجكم). المبالغ بالريال. <button class="act" id="tpl">تحميل القالب</button> <button class="act" id="pick">اختر الملف</button>${SRC!=="sample"?` <button class="act" id="back">رجوع لبيانات العيّنة</button>`:""}`});drawMsgs();
+$("b-imp").onclick=()=>{asOpen(true);MS.push({h:`استيراد ملف CSV: الأعمدة المطلوبة <bdi dir="ltr">id, age, veh_age, last, offer, tech, market</bdi>، واختياري <bdi dir="ltr">p</bdi> (احتمال المغادرة من نموذجكم). المبالغ بالريال. <button class="act" id="tpl">تحميل القالب</button> <button class="act" id="pick">اختر الملف</button>${SRC!=="sample"?` <button class="act" id="back">رجوع لبيانات العيّنة</button>`:""}`});drawMsgs();
  $("tpl").onclick=()=>dl("busla-import-template.csv",[["id","age","veh_age","last","offer","tech","market","p"],["C-1","34","8","2100","2150","2400","2300","0.12"],["C-2","51","3","1800","1850","1700","1950","0.31"]]);
  $("pick").onclick=()=>$("file").click();const bk=$("back");if(bk)bk.onclick=()=>{ALL=fromSample();SRC="sample";status.clear();final.clear();sel=null;draw();say(null,"رجعت لبيانات العيّنة.")}};
 $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;const txt=(await f.text()).replace(/^﻿/,"");const lines=txt.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith("#"));
@@ -480,6 +485,9 @@ $("cos").innerHTML=CO.map(f=>{const row=(k,v,mx,u,h)=>`<div class="frow"><span>$
  <div class="decbox" style="margin:0"><i style="background:${DEC[f.g].c}"></i><b>قرار بوصلة</b><p>${f.act}</p></div></article>`}).join("");
 let tm;function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>$("toast").hidden=true,2600)}
 document.querySelectorAll(".tabs [data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs [data-t]").forEach(x=>x.classList.toggle("on",x===b));["reg","co","log"].forEach(k=>$("v-"+k).hidden=b.dataset.t!==k);if(b.dataset.t==="log")logView()});
+function asOpen(o){$("asst").classList.toggle("open",o);$("fab").setAttribute("aria-expanded",o);if(o)setTimeout(()=>$("askq").focus(),230)}
+$("fab").onclick=()=>asOpen(true);$("as-x").onclick=()=>asOpen(false);
+addEventListener("keydown",e=>{if(e.key==="Escape")asOpen(false)});
 $("theme").onclick=()=>{const h=document.documentElement,c=h.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");h.dataset.theme=c==="dark"?"light":"dark"};
 let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$("q").value;st.page=0;draw()},120)};
 $("sort").onchange=()=>{st.sort=$("sort").value;st.page=0;draw()};
