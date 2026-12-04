@@ -1,2 +1,2 @@
-policies,test_unseen,claims,gini_busla,gini_tariff,top10_cost_per_100,bottom10_cost_per_100,new_class_policies,new_class_loss_segments,new_class_caught_busla,new_class_false_alarms,new_class_caught_average
-677991,203398,26405,0.334,0.118,259.6,43.7,11599,6,6,0,0
+policies,test_unseen,claims,gini_busla,gini_tariff,top10_cost_per_100,bottom10_cost_per_100,new_class_policies,new_class_loss_segments,new_class_caught_busla,new_class_false_alarms,new_class_caught_average,gini_basic
+677991,203398,26405,0.334,0.324,112.2,76.4,11599,6,6,0,0,0.118
