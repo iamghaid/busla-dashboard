@@ -131,7 +131,7 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
 .std .row span:nth-child(3){font-size:12px;color:var(--ink2);white-space:nowrap}
 .std .c{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
 .std .c.ok{background:var(--ok)}.std .c.no{background:var(--bad)}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;margin-top:12px}
 .facts div{padding:7px 10px;border-inline-start:1px solid var(--line)}.facts div:first-child{border-inline-start:0}
 .facts .k{font-size:11.5px;color:var(--ink2);white-space:nowrap}.facts .v{font-size:14px;font-weight:700}
 .fact-bar{flex:none;padding:10px 16px 12px;border-top:1px solid var(--line)}.fact-bar:empty{display:none}
@@ -193,7 +193,6 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
   <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--brand)"/><path d="M16 6.5a9.5 9.5 0 1 1-8.2 4.7" fill="none" stroke="var(--brand-ink)" stroke-width="2" stroke-linecap="round"/><path d="M21.5 10.5 17.4 17.4 14.6 14.6Z" fill="var(--brand-ink)"/><path d="M10.5 21.5 14.6 14.6 17.4 17.4Z" fill="var(--brand-ink)" opacity=".45"/><circle cx="16" cy="26" r="1.6" fill="var(--brand-ink)"/></svg>
   <b>بوصلة</b><span class="sep"></span><span>منصة قرارات التجديد</span>
  </div>
- <div class="ctx hide-s"><span>الشركة:</span><b>شركة تأمين (بيئة تجريبية)</b><span>·</span><span>دورة التجديد:</span><b>ديسمبر 2026</b></div>
  <span class="sp"></span>
  <input type="file" id="file" accept=".csv,text/csv" hidden>
  <button class="btn" id="b-imp" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L7 8m5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>استيراد CSV</button>
@@ -223,9 +222,9 @@ tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
   <div class="tblw"><table><thead><tr><th>العميل</th><th>القرار</th><th class="hide-s">المعروض</th><th>المقترح</th><th class="hide-s hide-m">الهامش</th><th class="hide-s">المغادرة</th><th class="hide-s">الحالة</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="pg" id="pg"></div>
  </section>
- <section class="col"><div class="ch"><h2>ملف العميل</h2><span class="meta" id="fmeta"></span></div><div class="file" id="file-v"></div><div class="fact-bar" id="file-a"></div></section>
+ <section class="col"><div class="ch"><h2>ملف العميل</h2></div><div class="file" id="file-v"></div><div class="fact-bar" id="file-a"></div></section>
  <section class="col as" id="asst" aria-label="مساعد بوصلة">
-  <div class="ch"><span class="av"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z" fill="var(--brand-ink)"/></svg></span><h2>مساعد بوصلة</h2><span class="meta">يشرح وينفّذ</span><button class="x" id="as-x" type="button" aria-label="إغلاق المساعد">✕</button></div>
+  <div class="ch"><span class="av"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z" fill="var(--brand-ink)"/></svg></span><h2>مساعد بوصلة</h2><button class="x" id="as-x" type="button" aria-label="إغلاق المساعد">✕</button></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
   <div class="sug" id="sug"></div>
   <form class="ask" id="ask"><input id="askq" placeholder="اسأل أو اطلب، مثل: اعرض اللي مغادرتهم فوق 30%" aria-label="اسأل المساعد" autocomplete="off"><button class="btn pri" type="submit">إرسال</button></form>
@@ -369,13 +368,12 @@ let draft=null;
 function fileView(){
  const r=ALL.find(x=>x.id===sel);if(!r){$("file-v").innerHTML=`<div class="empty">اختر عميلًا من القائمة.</div>`;return}
  const s=status.get(r.id),price=draft?.id===r.id?draft.v:(final.get(r.id)??r.nw),S=standards(r,price),okn=S.filter(x=>x.ok).length;
- $("fmeta").textContent=r.id;
  $("file-v").innerHTML=`<div class="fh"><div><h3>${r.age} سنة · سيارة عمرها ${r.veh_age} ${r.veh_age>10?"سنة":"سنوات"}</h3><div class="sub">${esc(r.id)} · ${esc(r.region)} · محرك ${esc(r.power)} · ${PAY[r.pay]||esc(r.pay)}</div></div>${stCell(r)}</div>
  <div class="decbox"><i style="background:${DEC[r.g].c}"></i><b>${DEC[r.g].t}</b><p>${verdict(r)}</p></div>
  <div class="lbl"><span>السعر مقابل الكلفة (ريال)</span></div>${ladder(r,price)}
  <div class="lbl"><span>معايير هيئة التأمين لتسعير المركبات</span><b style="color:${okn===6?"var(--ok)":"var(--bad)"}">${okn} من 6</b></div>
  <div class="std">${S.map((x,i)=>`<div class="row"><span class="c ${x.ok?"ok":"no"}">${x.ok?"✓":"!"}</span><span>${i+1}. ${x.t}</span><span>${x.n}</span></div>`).join("")}</div>
- <div class="facts"><div><div class="k">المغادرة</div><div class="v">${r.p!=null?pct(r.p):"—"}</div></div><div><div class="k">معنا منذ</div><div class="v">${r.tenure===0?"جديد":r.tenure+" س"}</div></div><div><div class="k">وثائقه</div><div class="v">${r.contracts}</div></div><div><div class="k">ربحه المتوقع</div><div class="v ${(r.now??0)<0?"neg":""}">${r.now!=null?`<bdi dir="ltr">${r.now<-0.5?"−":""}${N(r.now)}</bdi>`:"—"}</div></div></div>
+ <div class="facts"><div><div class="k">المغادرة</div><div class="v">${r.p!=null?pct(r.p):"—"}</div></div><div><div class="k">معنا منذ</div><div class="v">${r.tenure===0?"جديد":r.tenure+" س"}</div></div><div><div class="k">ربحه المتوقع</div><div class="v ${(r.now??0)<0?"neg":""}">${r.now!=null?`<bdi dir="ltr">${r.now<-0.5?"−":""}${N(r.now)}</bdi>`:"—"}</div></div></div>
  ${SRC==="sample"?`<p class="truth">تحقّق من الواقع: هذا العميل ${r.left?"غادر فعلًا":"جدّد فعلًا"} في البيانات الحقيقية.</p>`:""}`;
  $("file-a").innerHTML=r.g==="keep"?`<div class="truth" style="margin:0">لا يحتاج اعتمادًا: يُجدَّد بسعره الحالي.</div>`:`<div class="mod" id="modbox" ${draft?.id===r.id?"":"hidden"}><span>السعر النهائي</span><input id="modv" inputmode="numeric" value="${Math.round(price)}" aria-label="السعر النهائي بالريال"><span>ريال</span><button class="btn pri" id="mod-save">حفظ</button><button class="btn" id="mod-x">إلغاء</button></div><div class="acts"><button class="btn pri" id="a-ok">${s==="a"?"معتمد · تراجع":"اعتمد القرار"}</button><button class="btn" id="a-mod">عدّل السعر</button><button class="btn" id="a-no">ارفض</button></div>`;
  if(r.g==="keep")return;
@@ -496,7 +494,7 @@ addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea")||$("
  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const j=Math.max(0,Math.min(v.length-1,i+(e.key==="ArrowDown"?1:-1)));if(v[j]){sel=v[j].id;st.page=Math.floor(j/PER);draw(false)}}});
 function draw(){draft=draft&&draft.id===sel?draft:null;figs();seg();activeTags();table(filtered());fileView()}
 draw();
-MS.push({h:`أهلًا. هذه دورة تجديد ديسمبر: ${num(ALL.length)} عميل. رتّبت القائمة حسب الأثر المالي، وأول عميل مفتوح أمامك. اسألني عن أي قرار، أو اطلب تصفية القائمة.`});drawMsgs();
+MS.push({h:`اسألني عن قرار العميل المفتوح، أو اطلب تصفية القائمة.`});drawMsgs();
 }
 </script>
 
