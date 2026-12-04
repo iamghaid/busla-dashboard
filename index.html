@@ -144,7 +144,7 @@ let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>Obj
     <tr><td><span data-l="ar">رأس المال المبني على المخاطر</span><span data-l="en" hidden>Risk-based capital</span></td><td><span data-l="ar">إلزامي من 1 يناير 2027</span><span data-l="en" hidden>Mandatory from 1 Jan 2027</span></td><td><a href="https://www.ia.gov.sa/en/Pages/news-details.aspx/104" target="_blank" rel="noopener">ia.gov.sa</a></td></tr>
    </table></div></details>
    <a class="ghost lnk" id="story3d" href="story.html"><span data-l="ar">القصة 3D</span><span data-l="en" hidden>3D story</span></a>
-   <button class="ghost" id="themebtn"><span data-l="ar">الوضع الداكن</span><span data-l="en" hidden>Dark mode</span></button>
+   <button class="ghost" id="themebtn" aria-label="Light or dark mode"><span data-l="ar">فاتح / داكن</span><span data-l="en" hidden>Light / dark</span></button>
    <button class="ghost" id="langbtn"><span data-l="ar">English</span><span data-l="en" hidden>عربي</span></button>
   </div>
  </header>
@@ -379,9 +379,8 @@ document.querySelectorAll(".bz .seg[data-ctl]").forEach(g=>g.querySelectorAll("b
 const lb=document.getElementById("langbtn");if(lb)lb.addEventListener("click",()=>{BZ.lang=BZ.lang==="ar"?"en":"ar";
  document.querySelectorAll(".bz").forEach(x=>x.classList.toggle("en",BZ.lang==="en"));
  document.querySelectorAll(".bz [data-l]").forEach(s=>{s.hidden=s.dataset.l!==BZ.lang});ALL.forEach(n=>dash.draw(n))});
-const tb=document.getElementById("themebtn");const tlab=dk=>tb&&tb.querySelectorAll("[data-l]").forEach(s=>{s.textContent=s.dataset.l==="ar"?(dk?"الوضع الفاتح":"الوضع الداكن"):(dk?"Light mode":"Dark mode")});tlab(matchMedia("(prefers-color-scheme: dark)").matches);if(tb)tb.addEventListener("click",()=>{const sysDark=matchMedia("(prefers-color-scheme: dark)").matches,cur=BZ.dark===null?sysDark:BZ.dark;BZ.dark=!cur;
- document.querySelectorAll(".bz").forEach(x=>{x.classList.toggle("dark",BZ.dark);x.classList.toggle("light",!BZ.dark)});
- tb.querySelectorAll("[data-l]").forEach(s=>{s.textContent=s.dataset.l==="ar"?(BZ.dark?"الوضع الفاتح":"الوضع الداكن"):(BZ.dark?"Light mode":"Dark mode")});ALL.forEach(n=>dash.draw(n))});
+const tb=document.getElementById("themebtn");if(tb)tb.addEventListener("click",()=>{const sysDark=matchMedia("(prefers-color-scheme: dark)").matches,cur=BZ.dark===null?sysDark:BZ.dark;BZ.dark=!cur;
+ document.querySelectorAll(".bz").forEach(x=>{x.classList.toggle("dark",BZ.dark);x.classList.toggle("light",!BZ.dark)});ALL.forEach(n=>dash.draw(n))});
 </script>
 
 </main></body></html>
