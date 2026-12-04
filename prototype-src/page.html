@@ -447,7 +447,9 @@ $("sug").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const [t,f]=SUG[
 $("ask").onsubmit=e=>{e.preventDefault();const v=$("askq").value.trim();if(!v)return;$("askq").value="";say(v,()=>intent(v))};
 
 /* ---------- csv ---------- */
-function dl(name,rows){const csv="﻿"+rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(",")).join("\r\n");
+let DLN=null;(async()=>{try{DLN=await window.claude?.use?.("downloads")}catch(e){DLN=null}})();
+async function dl(name,rows){const csv="﻿"+rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(",")).join("\r\n");
+ if(DLN){try{await DLN.save({filename:name,data:new Blob([csv],{type:"text/csv;charset=utf-8"})});toast(`تم حفظ ${name}`)}catch(e){toast(e?.code==="declined"?"أُلغي الحفظ.":"تعذّر الحفظ هنا.")}return}
  try{const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast(`تم تجهيز ${name}`)}catch(e){toast("التحميل غير متاح في هذه المعاينة. افتح الصفحة من موقعها.")}}
 const stamp=()=>new Date().toISOString().slice(0,10);
 $("b-exp").onclick=()=>{const v=filtered();dl(`busla-decisions-${stamp()}.csv`,[["customer_id","decision","current_price_sar","proposed_price_sar","technical_price_sar","margin_pct","churn_prob","status","ia_standards_met"],...v.map(r=>{const p=final.get(r.id)??r.nw,s=status.get(r.id);return [r.id,DEC[r.g].t,Math.round(r.offer),Math.round(p),Math.round(r.tech),(r.marg*100).toFixed(1),r.p??"",s==="a"?"معتمد":s==="x"?"مرفوض":s==="m"?"معدّل":r.g==="keep"?"لا إجراء":"بانتظار",stdOk(r,p)+"/6"]})])};
