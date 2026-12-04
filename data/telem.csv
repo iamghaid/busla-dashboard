@@ -1,0 +1,4 @@
+scenario,label_ar,label_en,top10,gini
+classic_with_history,المعلومات العادية مع ماضي الحوادث,Standard info with claims history,0.289,0.36
+no_history_classic,بلا ماضي حوادث (مثل سائق جديد),No claims history (like a new rider),0.265,0.34
+no_history_plus_usage,بلا ماضي + بيانات التشغيل,No history + usage data,0.547,0.68

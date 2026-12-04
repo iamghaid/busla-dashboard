@@ -1,0 +1,154 @@
+{
+ "policies": 100000,
+ "claim_rate": 0.0427,
+ "classic_with_history": {
+  "top10": 0.289,
+  "gini": 0.36,
+  "top": [
+   [
+    "Territory",
+    22195
+   ],
+   [
+    "Credit.score",
+    13473
+   ],
+   [
+    "Years.noclaims",
+    7936
+   ],
+   [
+    "Car.age",
+    7913
+   ],
+   [
+    "Insured.age",
+    7309
+   ],
+   [
+    "Annual.miles.drive",
+    4743
+   ]
+  ]
+ },
+ "classic_plus_usage": {
+  "top10": 0.548,
+  "gini": 0.687,
+  "top": [
+   [
+    "Territory",
+    35700
+   ],
+   [
+    "miles_per_year",
+    23233
+   ],
+   [
+    "Annual.pct.driven",
+    13618
+   ],
+   [
+    "Credit.score",
+    9007
+   ],
+   [
+    "Pct.drive.thr",
+    5651
+   ],
+   [
+    "Avgdays.week",
+    5218
+   ]
+  ]
+ },
+ "no_history_classic": {
+  "top10": 0.265,
+  "gini": 0.34,
+  "top": [
+   [
+    "Territory",
+    18553
+   ],
+   [
+    "Credit.score",
+    12321
+   ],
+   [
+    "Insured.age",
+    8179
+   ],
+   [
+    "Car.age",
+    7144
+   ],
+   [
+    "Annual.miles.drive",
+    4589
+   ],
+   [
+    "Car.use",
+    725
+   ]
+  ]
+ },
+ "no_history_plus_usage": {
+  "top10": 0.547,
+  "gini": 0.68,
+  "top": [
+   [
+    "Territory",
+    34565
+   ],
+   [
+    "miles_per_year",
+    23457
+   ],
+   [
+    "Annual.pct.driven",
+    12791
+   ],
+   [
+    "Credit.score",
+    9150
+   ],
+   [
+    "Pct.drive.thr",
+    5462
+   ],
+   [
+    "Avgdays.week",
+    5119
+   ]
+  ]
+ },
+ "usage_only": {
+  "top10": 0.59,
+  "gini": 0.71,
+  "top": [
+   [
+    "miles_per_year",
+    26184
+   ],
+   [
+    "Annual.pct.driven",
+    17480
+   ],
+   [
+    "Avgdays.week",
+    8547
+   ],
+   [
+    "Pct.drive.thr",
+    8207
+   ],
+   [
+    "Pct.drive.rush.am",
+    7790
+   ],
+   [
+    "Brake.06miles",
+    7039
+   ]
+  ]
+ }
+}
