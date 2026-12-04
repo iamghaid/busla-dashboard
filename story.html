@@ -51,6 +51,10 @@ body:not(.en) .fig .v{text-align:right}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .lab{position:absolute;pointer-events:none;transform:translate(-50%,-100%);font-size:12.5px;white-space:nowrap;color:var(--ink);font-weight:700;paint-order:stroke;text-shadow:0 0 3px var(--surface),0 0 3px var(--surface)}
 .lab.base{transform:translate(-50%,4px);font-weight:400;color:var(--ink2)}
+.lab s{opacity:.55;font-weight:400;margin-inline-end:4px}
+.lab.meter{transform:translate(-50%,-100%);font-size:14px;text-align:center;line-height:1.2}
+.lab.meter small{display:block;font-size:11px;font-weight:400;color:var(--ink2)}
+.lab.pile{color:var(--ink2);font-weight:500}
 .lab.plane{color:var(--alert);transform:translate(0,-50%)}
 .legend{position:absolute;inset-inline-start:12px;top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--surface) 85%,transparent);border-radius:8px;padding:4px 8px;max-width:calc(100% - 24px)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
@@ -77,7 +81,7 @@ body:not(.en) .fig .v{text-align:right}
    <button class="step" data-s="1"><b class="n">2</b><div><h2><span data-l="ar">بوصلة ترتّب الوثائق حسب الخطر</span><span data-l="en">Busla sorts policies by risk</span></h2>
     <div class="body"><span data-l="ar">10 مجموعات متساوية من الأأمن للأخطر. ارتفاع العمود = التكلفة الفعلية (مطالبات + مصاريف) لكل 100 يورو قسط. كل ما فوق السطح الأحمر خسارة.</span><span data-l="en">10 equal groups, safest to riskiest. Tower height = actual cost (claims + expenses) per EUR 100 of premium. Anything above the red plane loses money.</span></div></div></button>
    <button class="step" data-s="2"><b class="n">3</b><div><h2><span data-l="ar">قرار التجديد وأثره</span><span data-l="en">The renewal decision and its impact</span></h2>
-    <div class="body"><span data-l="ar">بوصلة أنذرت بـ<b class="nf"></b> فئة من 54. رفعنا سعرها حتى 30%: النقاط الزرقاء بقيت ودفعت أكثر، واللي طارت غادرت لأن السعر غلي عليها.</span><span data-l="en">Busla flagged <b class="nf"></b> of 54 segments. We raised their price by up to 30%: blue dots stayed and pay more; the dots that fly off left over the price.</span></div></div></button>
+    <div class="body"><span data-l="ar">بوصلة أنذرت بـ<b class="nf"></b> فئة من 54. أولًا يرتفع سعرها حتى 30% (أزرق)، ثم يغادر العملاء الأكثر حساسية للسعر (رمادي). العمود الجانبي = نتيجة المحفظة، يصعد من الخسارة إلى الربح.</span><span data-l="en">Busla flagged <b class="nf"></b> of 54 segments. First their price rises by up to 30% (blue), then the most price-sensitive customers leave (grey). The side column is the portfolio result, climbing from loss to profit.</span></div></div></button>
    <div class="fig" aria-live="polite"><div class="k" id="fk"></div><div class="v" id="fv"></div><div class="s" id="fs"></div></div>
    <div class="ctl"><button class="play" id="play"><span data-l="ar">شغّل القصة</span><span data-l="en">Play the story</span></button><button class="ghost" id="reset"><span data-l="ar">من البداية</span><span data-l="en">Restart</span></button></div>
   </aside>
@@ -128,23 +132,28 @@ const plane=new THREE.Mesh(new THREE.PlaneGeometry(GAP*10+8,FP+14),planeM);plane
 const edgeM=new THREE.LineBasicMaterial({transparent:true,opacity:0});
 const edge=new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry),edgeM);edge.rotation.x=-Math.PI/2;edge.position.y=100*HS;S.add(edge);
 const floorM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(GAP*10+8,FP+14),floorM);floor.rotation.x=-Math.PI/2;floor.position.y=-0.2;S.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(GAP*14+8,FP+22),floorM);floor.rotation.x=-Math.PI/2;floor.position.y=-0.2;S.add(floor);
 const hit=[...Array(10)].map((_,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(FP+2,1,FP+2),new THREE.MeshBasicMaterial({visible:false}));m.userData.d=d;S.add(m);return m});
+const meterM=new THREE.MeshBasicMaterial({transparent:true,opacity:.92}),meter=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),meterM);S.add(meter);
+const meterE=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({transparent:true,opacity:.5}));S.add(meterE);
+const MS=24,MX=()=>colX(-1.5),PX=()=>colX(11.4);let mval=D.money.base,mAnim=null;
 let PAL={};const rgb=v=>{probe.style.color=`var(${v})`;return new THREE.Color(getComputedStyle(probe).color)};
-function palette(){["--dot","--claim","--busla","--plane","--border","--f1","--f2","--f3","--f4","--f5"].forEach(k=>PAL[k]=rgb(k));planeM.color=PAL["--plane"];edgeM.color=PAL["--plane"];floorM.color=PAL["--border"]}
+function palette(){["--dot","--claim","--busla","--plane","--border","--good","--alert","--ink","--f1","--f2","--f3","--f4","--f5"].forEach(k=>PAL[k]=rgb(k));planeM.color=PAL["--plane"];edgeM.color=PAL["--plane"];floorM.color=PAL["--border"]}
 let state=0,t0=0,animating=false;
-function target(s){const H=s===2?CA:CB;
+function target(s){const H=s>=2?CA:CB;
  for(let i=0;i<N;i++){const d=dec[i];let x,y,z,c,a=clm[i]?1:0.85,ps=clm[i]?7.5:3.6;
   if(s===0){x=sx[i]*46;y=26+sy[i]*20;z=sz[i]*26;c=clm[i]?PAL["--claim"]:PAL["--dot"]}
   else{x=colX(d)+(rx[i]-.5)*FP;z=(rz[i]-.5)*FP;y=ry[i]*H[d]*HS;c=clm[i]?PAL["--claim"]:PAL["--f"+bin(H[d])];
-   if(s===2&&flg[i]){c=clm[i]?PAL["--claim"]:PAL["--busla"]}
-   if(s===2&&lv[i]){y=95+ry[i]*40;x=colX(d)*1.15+(rx[i]-.5)*30;z=-30-rz[i]*40;a=0}}
+   if(s>=2&&flg[i]){c=clm[i]?PAL["--claim"]:PAL["--busla"];if(s===2)ps*=1.35}
+   if(s===3&&lv[i]){const r=Math.sqrt(rx[i])*9,an=rz[i]*6.283;x=PX()+Math.cos(an)*r;z=-4+Math.sin(an)*r*0.8;y=ry[i]*(9-r)*0.9;c=PAL["--dot"];a=0.6;ps=3.2}}
   P1.set([x,y,z],i*3);C1.set([c.r,c.g,c.b],i*3);A1[i]=a;siz[i]=ps;
-  DL[i]=s===0?rnd()*0.25:(s===1?d*0.07+rnd()*0.25:(lv[i]?0.35+rnd()*0.4:rnd()*0.3))}
+  DL[i]=s===0?rnd()*0.25:(s===1?d*0.07+rnd()*0.25:(s===2?(flg[i]?(9-d)*0.05+rnd()*0.3:rnd()*0.2):(lv[i]?(9-d)*0.06+rnd()*0.5:0)))}
  hit.forEach((m,d)=>{m.scale.y=Math.max(1,H[d]*HS);m.position.set(colX(d),H[d]*HS/2,0)})}
-function go(s,instant){state=s;P0.set(pos);C0.set(col);A0.set(alp);target(s);t0=performance.now();animating=!instant;
+let sub=null;
+function go(s,instant){clearTimeout(sub);if(s===2&&instant)s=3;state=s;if(s===2)sub=setTimeout(()=>go(3),2600);
+ const mt=s<2?D.money.base:s===2?D.money.repriced:D.money.after;mAnim=instant?null:{from:mval,to:mt,t:performance.now()+(s===3?400:200)};if(instant)mval=mt;P0.set(pos);C0.set(col);A0.set(alp);target(s);t0=performance.now();animating=!instant;
  if(instant){pos.set(P1);col.set(C1);alp.set(A1);flush()}
- document.querySelectorAll(".step").forEach(b=>b.classList.toggle("on",+b.dataset.s===s));figure(s);legend()}
+ document.querySelectorAll(".step").forEach(b=>b.classList.toggle("on",+b.dataset.s===Math.min(s,2)));figure(s);legend()}
 function flush(){["position","color","alpha","size"].forEach(k=>g.attributes[k].needsUpdate=true)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,DUR=1.7;
 const M=D.money,num=v=>(v<0?"−":"+")+(Math.abs(v)/1e6).toFixed(2),mil=v=>num(v)+T(" مليون يورو","M EUR");
@@ -152,23 +161,27 @@ let figAnim=null;
 function figure(s){const k=document.getElementById("fk"),v=document.getElementById("fv"),x=document.getElementById("fs");figAnim=null;v.style.color="";
  if(s===0){k.textContent=T("نتيجة المحفظة اليوم، مليون يورو","Portfolio result today, EUR million");v.textContent=num(M.base);v.style.color="var(--alert)";x.textContent=T(`على ${D.n.toLocaleString("en")} وثيقة اختبار، بعد المطالبات والمصاريف`,`on ${D.n.toLocaleString("en")} test policies, after claims and expenses`)}
  if(s===1){k.textContent=T("تكلفة أخطر مجموعة مقابل الأأمن","Riskiest group vs safest, cost");v.textContent=`${Math.round(CB[9])} vs ${Math.round(CB[0])}`;x.textContent=T("لكل 100 يورو قسط. التعادل عند 100","per EUR 100 of premium. Break-even at 100")}
- if(s===2){k.textContent=T("نتيجة المحفظة مع بوصلة، مليون يورو","Portfolio result with Busla, EUR million");figAnim={from:M.base,to:M.after,t:performance.now()};
+ if(s>=2){k.textContent=s===2?T("بعد تعديل الأسعار، مليون يورو","After repricing, EUR million"):T("بعد مغادرة العملاء الخاسرين، مليون يورو","After loss-making customers leave, EUR million");figAnim={from:s===2?M.base:M.repriced,to:s===2?M.repriced:M.after,t:performance.now()};
   x.textContent=T(`تعديل الأسعار ${mil(M.repriced-M.base)} · مغادرة عملاء خاسرين ${mil(M.after-M.repriced)} · غادر ${LEAVE} من ${N.toLocaleString("en")} نقطة`,`Repricing ${mil(M.repriced-M.base)} · loss-making customers leave ${mil(M.after-M.repriced)} · ${LEAVE} of ${N.toLocaleString("en")} dots left`)}}
 function legend(){const L=document.getElementById("legend"),it=(c,t)=>`<span><i style="background:var(${c})"></i>${t}</span>`;
  L.innerHTML=state===0?it("--dot",T("وثيقة","policy"))+it("--claim",T("عليها مطالبة","had a claim")):
-  it("--f1",T("أقل من 90","under 90"))+it("--f3","110–150")+it("--f5",T("200 فأكثر","200+"))+it("--claim",T("عليها مطالبة","claim"))+(state===2?it("--busla",T("سعر معدّل","repriced")):"")}
+  it("--f1",T("أقل من 90","under 90"))+it("--f3","110–150")+it("--f5",T("200 فأكثر","200+"))+it("--claim",T("عليها مطالبة","claim"))+(state>=2?it("--busla",T("سعر معدّل","repriced"))+it("--dot",T("غادر","left")):"")+it("--good",T("نتيجة المحفظة","portfolio result"))}
 // labels
 const labs=[];function mk(c){const e=document.createElement("div");e.className="lab "+c;stage.appendChild(e);labs.push(e);return e}
-const top=[...Array(10)].map(()=>mk("")),base=[...Array(10)].map(()=>mk("base")),pl=mk("plane");
+const top=[...Array(10)].map(()=>mk("")),base=[...Array(10)].map(()=>mk("base")),pl=mk("plane"),ml=mk("meter"),pil=mk("pile");
 const v3=new THREE.Vector3();function proj(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x+1)/2*stage.clientWidth,(1-v3.y)/2*stage.clientHeight]}
-let lk=0;function labels(k){const show=state>0&&k>0.6;const H=state===2?CA:CB;
+let lk=0;function labels(k){const show=state>0&&k>0.6;const H=state>=2?CA:CB;
  for(let d=0;d<10;d++){const h=H[d]*HS,[a,b]=proj(colX(d),h+1.5,0),[c,e]=proj(colX(d),0,FP/2+2);
-  top[d].style.cssText=`left:${a}px;top:${b}px;opacity:${show?1:0}`;top[d].textContent=Math.round(H[d]);
+  top[d].style.cssText=`left:${a}px;top:${b}px;opacity:${show?1:0}`;const o=Math.round(CB[d]),nw=Math.round(H[d]);top[d].style.direction="ltr";top[d].innerHTML=state>=2&&o!==nw?`<s>${o}</s> → ${nw}`:String(nw);
   base[d].style.cssText=`left:${c}px;top:${e}px;opacity:${show?1:0}`;base[d].textContent=d===0?T("1 الأأمن","1 safest"):d===9?T("10 الأخطر","10 riskiest"):d+1}
- const ex=(GAP*10+8)/2*(ar()?-1:1),[px,py]=proj(ex,100*HS,0);pl.style.cssText=`left:${Math.max(8,Math.min(stage.clientWidth-158,ar()?px-150:px+6))}px;top:${py}px;opacity:${show?1:0};width:150px;white-space:normal;text-align:${ar()?"end":"start"}`;pl.textContent=T("100 = تعادل","100 = break-even")}
+ const ex=(GAP*10+8)/2*(ar()?-1:1),[px,py]=proj(ex,100*HS,0);pl.style.cssText=`left:${Math.max(8,Math.min(stage.clientWidth-158,ar()?px-150:px+6))}px;top:${py}px;opacity:${show?1:0};width:150px;white-space:normal;text-align:${ar()?"end":"start"}`;pl.textContent=T("100 = تعادل","100 = break-even");
+ const mh=mval/1e6*MS,[mx,my]=proj(MX(),Math.max(0,mh)+2,0),[mx2,my2]=proj(MX(),Math.min(0,mh)-2,0);ml.style.cssText=`left:${mx}px;top:${mval<0?my2+38:my}px;color:var(${mval<0?"--alert":"--good"})`;ml.innerHTML=`<span dir="ltr">${num(mval)}M</span><small>${T("نتيجة المحفظة","portfolio")}</small>`;
+ const[qx,qy]=proj(PX(),11,-4);pil.style.cssText=`left:${qx}px;top:${qy}px;opacity:${state===3&&k>0.9?1:0}`;pil.textContent=T(`غادروا: ${LEAVE} نقطة`,`left: ${LEAVE} dots`)}
+function meterUpd(now){if(mAnim){const k=Math.max(0,Math.min(1,(now-mAnim.t)/1600));mval=mAnim.from+(mAnim.to-mAnim.from)*ease(k);if(k>=1)mAnim=null}
+ const h=Math.max(0.3,Math.abs(mval/1e6*MS)),c=mval<0?PAL["--alert"]:PAL["--good"];meter.scale.set(6,h,6);meter.position.set(MX(),mval<0?-h/2:h/2,0);meterM.color=c;meterE.scale.copy(meter.scale);meterE.position.copy(meter.position);meterE.material.color=c}
 // camera orbit
 let az=0.0,el=0.32,dist=150,drag=null,idle=0;
-function place(){cam.position.set(Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist+18,Math.cos(az)*Math.cos(el)*dist);cam.lookAt(0,20,0)}
+function place(){const cx=colX(4.9);cam.position.set(cx+Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist+18,Math.cos(az)*Math.cos(el)*dist);cam.lookAt(cx,14,0)}
 cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,az,el];cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
 cv.addEventListener("pointerup",()=>{drag=null;idle=performance.now();cv.style.cursor="grab"});
 const tip=document.getElementById("tip"),ray=new THREE.Raycaster(),mv=new THREE.Vector2();
@@ -179,7 +192,7 @@ cv.addEventListener("pointermove",e=>{if(drag){az=drag[2]-(e.clientX-drag[0])*0.
  tip.style.opacity=1;tip.style.left=Math.min(e.clientX-r.left+12,r.width-270)+"px";tip.style.top=Math.max(0,e.clientY-r.top-50)+"px"});
 cv.addEventListener("pointerleave",()=>tip.style.opacity=0);
 cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(80,Math.min(260,dist+e.deltaY*0.08))},{passive:false});
-function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;dist=w/h<1.1?220:150;cam.updateProjectionMatrix()}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;dist=w/h<1.1?280:190;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(stage);
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function frame(now){requestAnimationFrame(frame);
@@ -187,13 +200,13 @@ function frame(now){requestAnimationFrame(frame);
   for(let i=0;i<N;i++){let k=(t-DL[i])/DUR;if(k<1)done=false;k=ease(Math.max(0,Math.min(1,k)));
    for(let j=0;j<3;j++){const q=i*3+j;pos[q]=P0[q]+(P1[q]-P0[q])*k;col[q]=C0[q]+(C1[q]-C0[q])*k}alp[i]=A0[i]+(A1[i]-A0[i])*k}
   flush();if(done)animating=false;lk=Math.min(1,t/1.4)}else lk=1;
- const pk=state>0?Math.min(1,lk):0;planeM.opacity=0.10*pk;edgeM.opacity=0.6*pk;floorM.opacity=0.35*pk;
+ const pk=state>0?Math.min(1,lk):0;planeM.opacity=0.10*pk;edgeM.opacity=0.6*pk;floorM.opacity=0.18+0.17*pk;
  if(!drag&&!still&&now-idle>2500)az=Math.sin(now/5200)*0.32;
- place();R.render(S,cam);labels(lk);
+ meterUpd(now);place();R.render(S,cam);labels(lk);
  if(figAnim){const k=ease(Math.min(1,(now-figAnim.t)/1800)),v=figAnim.from+(figAnim.to-figAnim.from)*k,fv=document.getElementById("fv");fv.textContent=num(v);fv.style.color=v<0?"var(--alert)":"var(--good)";if(k>=1)figAnim=null}}
 document.querySelectorAll(".step").forEach(b=>b.addEventListener("click",()=>{stopPlay();go(+b.dataset.s)}));
 let timer=null;const stopPlay=()=>{clearTimeout(timer);timer=null};
-function play(s){go(s);if(s<2)timer=setTimeout(()=>play(s+1),s===0?2600:4200);else timer=null}
+function play(s){go(s);if(s<2)timer=setTimeout(()=>play(s+1),s===0?2800:4200);else timer=null}
 document.getElementById("play").addEventListener("click",()=>{stopPlay();go(0,true);timer=setTimeout(()=>play(1),900)});
 document.getElementById("reset").addEventListener("click",()=>{stopPlay();go(0)});
 document.getElementById("lang").addEventListener("click",()=>{B.classList.toggle("en");document.documentElement.lang=ar()?"ar":"en";go(state,true)});
