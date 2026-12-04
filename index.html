@@ -67,11 +67,56 @@ let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>Obj
 .bz .rec{margin-top:auto;border-radius:12px;padding:10px;background:color-mix(in srgb,var(--color-ok) 12%,transparent)}
 @media(max-width:900px){.bz{height:auto}.bz .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bz .r3,.bz .r4{grid-template-columns:minmax(0,1fr)}.bz .chart{min-height:240px}}
 </style>
+<style>
+:root{--color-fg:light-dark(#102f36,#e5f2f1);--color-fg-muted:light-dark(#49626a,#a5bdc3);--color-bg:light-dark(#edf3f3,#101f25);--color-panel:light-dark(#fff,#172a31);--color-border-line:light-dark(#d2e1e2,#355059);--color-ok:light-dark(#00776f,#6de1cb);--color-bad:light-dark(#ad3652,#ff90a9)}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+main{max-width:1460px;padding:24px clamp(14px,3vw,48px) 40px}
+.bz{height:auto;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:none;gap:18px}
+.bz .bar,.bz .kpis,.bz .note,.bz .section-title{grid-column:1/-1}
+.bz .bar{padding:28px clamp(16px,3vw,36px);background:#123941;color:#effcfa;border-radius:16px;align-items:flex-start}
+.bz .intro{flex:1 1 520px}
+.bz .brand{font-size:15px;font-weight:700;color:#89e3d3}
+.bz h1{font-size:clamp(25px,3vw,43px);line-height:1.22;margin-block:5px 9px;max-width:24ch}
+.bz .chip{display:block;padding:0;border:0;color:#c9e3e3;font-size:14px}
+.bz .bar .btn{display:inline-flex;align-items:center;min-height:44px;background:#204d55;color:#fff;border-color:#60858a;border-radius:8px}
+.bz .pop{color:var(--color-fg)}
+.bz .kpis{gap:0;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px}
+.bz .kpis .card{background:none;border:0;border-radius:0;box-shadow:none;padding:17px 20px}
+.bz .kpis .card+.card{border-inline-start:1px solid var(--color-border-line)}
+.bz .kv{font-size:clamp(21px,2.3vw,32px);white-space:normal}
+.bz .kl{font-size:13px}
+.bz .row{display:contents}
+.bz .section-title{font-size:19px;margin:5px 0 -8px}
+.bz .card{box-shadow:none;border-radius:12px;padding:18px}
+.bz .card h2{font-size:16px;flex-wrap:wrap;justify-content:flex-start}
+.bz .chart{min-height:235px}
+.bz #map{grid-column:span 7}
+.bz #segdetail{grid-column:span 5;border-block-start:4px solid var(--color-ok)}
+.bz #scatter,.bz #impact{grid-column:span 6}
+.bz #newclass,.bz #lift{grid-column:span 6}
+.bz #map,.bz #segdetail{grid-row:4}
+.bz #impact,.bz #scatter{grid-row:5}
+.bz #newclass,.bz #lift{grid-row:6}
+.bz .note{font-size:13px;color:var(--color-fg-muted);margin:0}
+.bz .tg button{min-height:38px;font-size:12px;border-radius:8px}
+.bz :focus-visible{outline:3px solid #258fd2;outline-offset:3px}
+@media(max-width:760px){
+ .bz{display:block}
+ .bz .bar,.bz .kpis,.bz .row>.card,.bz .section-title{margin-bottom:12px}
+ .bz .kpis .card{padding:12px}
+ .bz .kpis .card:nth-child(odd){border-inline-start:0}
+ .bz .kpis .card:nth-child(n+3){border-block-start:1px solid var(--color-border-line)}
+ .bz details.src .pop{inset-inline-start:0;inset-inline-end:auto;width:min(450px,calc(100vw - 65px))}
+}
+</style>
 <div class="bz" lang="ar" data-read>
  <div class="bar" id="top">
-  <h1><span data-l="ar">بوصلة · خسائر فئات تأمين المركبات قبل التجديد</span><span data-l="en" hidden>Busla · motor segment losses before renewal</span></h1>
-  <span class="chip"><span data-l="ar">بيانات حقيقية · أسعار افتراضية · يورو</span><span data-l="en" hidden>Real data · assumed prices · EUR</span></span>
-  <span class="sp"></span>
+  <div class="intro">
+   <div class="brand"><span data-l="ar">بوصلة</span><span data-l="en" hidden>Busla</span></div>
+   <h1><span data-l="ar">أي فئات المركبات تحتاج مراجعة قبل التجديد؟</span><span data-l="en" hidden>Which motor segments need a renewal review?</span></h1>
+   <span class="chip"><span data-l="ar">استكشف تكلفة المطالبات وقارن أثر قرارات التجديد.</span><span data-l="en" hidden>Explore claims costs and compare renewal scenarios.</span></span>
+  </div>
   <details class="src"><summary class="btn"><span data-l="ar">المصادر</span><span data-l="en" hidden>Sources</span></summary><div class="pop"><table>
    <tr><td>freMTPL2</td><td><span data-l="ar">677,991 وثيقة مركبات حقيقية ومطالباتها</span><span data-l="en" hidden>677,991 real motor policies and claims</span></td><td><a href="https://github.com/dutangc/CASdatasets" target="_blank" rel="noopener">CASdatasets</a> · <a href="https://www.openml.org/search?id=41214&amp;type=data" target="_blank" rel="noopener">OpenML</a></td></tr>
    <tr><td><span data-l="ar">هيئة التأمين</span><span data-l="en" hidden>Insurance Authority</span></td><td><span data-l="ar">نسبة المركبات المجمّعة 101.3% (ر2 2026)</span><span data-l="en" hidden>Motor combined ratio 101.3% (Q2 2026)</span></td><td><a href="https://www.ia.gov.sa/SectorReports/Quarterly%20Insurance%20Sector%20Report%20for%202nd%20Quarter%202026.pdf" target="_blank" rel="noopener">ia.gov.sa</a></td></tr>
@@ -80,15 +125,17 @@ let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>Obj
    <tr><td><span data-l="ar">افتراضات</span><span data-l="en" hidden>Assumptions</span></td><td colspan="2"><span data-l="ar">تسعيرة حالية بسيطة (~101%)، مصاريف 15%، المغادرة = الحساسية × رفع السعر. النموذج LightGBM، والاختبار على 30% لم يرها.</span><span data-l="en" hidden>Simple current tariff (~101%), 15% expenses, leavers = sensitivity × price rise. LightGBM model, tested on an unseen 30%.</span></td></tr>
   </table></div></details>
   <button class="btn" id="langbtn"><span data-l="ar">English</span><span data-l="en" hidden>عربي</span></button>
+  <button class="btn" id="themebtn" aria-pressed="false"><span data-l="ar">الوضع الداكن</span><span data-l="en" hidden>Dark mode</span></button>
  </div>
 
  <div class="kpis" id="kpis">
   <div class="card"><div class="kv" data-draw="k_pol" data-source="summary" data-field="policies" data-row="0">—</div><div class="kl"><span data-l="ar">وثيقة حقيقية</span><span data-l="en" hidden>real policies</span></div></div>
   <div class="card"><div class="kv good"><span data-draw="caught" data-source="summary" data-field="new_class_caught_busla" data-row="0">—</span><span class="kl"> / </span><span data-draw="losstotal" data-source="summary" data-field="new_class_loss_segments" data-row="0">—</span></div><div class="kl"><span data-l="ar">فئات خاسرة كُشفت في فئة بلا تاريخ</span><span data-l="en" hidden>losing segments caught, class with no history</span></div></div>
   <div class="card"><div class="kv"><span class="good" data-draw="k_gb" data-source="summary" data-field="gini_busla" data-row="0">—</span><span class="kl"> vs </span><span data-draw="k_gt" data-source="summary" data-field="gini_tariff" data-row="0">—</span></div><div class="kl"><span data-l="ar">دقة ترتيب الخطر: بوصلة مقابل التسعيرة</span><span data-l="en" hidden>risk ranking (Gini): Busla vs tariff</span></div></div>
-  <div class="card"><div class="kv good" data-draw="k_gain" data-source="impact" data-field="gain">—</div><div class="kl"><span data-l="ar">تحسّن نتيجة المحفظة (يورو)</span><span data-l="en" hidden>portfolio improvement (EUR)</span></div></div>
+  <div class="card"><div class="kv good" data-draw="k_gain" data-source="impact" data-field="gain">—</div><div class="kl"><span data-l="ar">الأثر المالي في المحاكاة (يورو)</span><span data-l="en" hidden>Simulated portfolio impact (EUR)</span></div></div>
  </div>
 
+ <h2 class="section-title"><span data-l="ar">استكشف الشريحة</span><span data-l="en" hidden>Explore a segment</span></h2>
  <div class="row r3">
   <div class="card" id="map">
    <h2><span><span data-l="ar">خريطة الخطر</span><span data-l="en" hidden>Risk map</span></span>
@@ -119,8 +166,17 @@ let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>Obj
    <div class="chart" data-draw="liftchart" data-source="lift" role="img" aria-label="Actual cost per 100 premium by risk group"></div>
   </div>
  </div>
+ <p class="note"><span data-l="ar">المصدر: وثائق ومطالبات مركبات فرنسية. تستند النتائج المالية إلى أسعار ومصاريف وافتراضات تجديد توضيحية، وتُعرض باليورو.</span><span data-l="en" hidden>Source: French motor policies and claims. Financial results use illustrative pricing, expense and retention assumptions and are shown in EUR.</span></p>
 </div>
 <script>
+const themeToggle = document.getElementById("themebtn");
+const themePreference = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+}
+applyTheme(themePreference.matches);
+themeToggle.addEventListener("click", () => applyTheme(themeToggle.getAttribute("aria-pressed") !== "true"));
 window.BZ={lang:"ar",el:1,cap:0.3,tg:0.98,sel:null,area:"urban",rec:"has-malus"};
 const T=(ar,en)=>BZ.lang==="ar"?ar:en;
 const pctf=v=>d3.format(".0%")(+v), num=v=>d3.format(",")(+v), eur=v=>(v<0?"−":"")+d3.format(",.2f")(Math.abs(v)/1e6)+T(" مليون","M");
