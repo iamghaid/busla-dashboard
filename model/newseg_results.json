@@ -1,0 +1,11 @@
+{
+ "policies": 11599,
+ "cr_actual": 2.142,
+ "cr_busla_never_seen": 1.661,
+ "cr_assume_average": 0.956,
+ "segments": 6,
+ "loss_segments_actual": 6,
+ "busla_flagged_correct": 6,
+ "busla_false_alarms": 0,
+ "average_method_flags": 0
+}

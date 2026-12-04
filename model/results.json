@@ -1,0 +1,119 @@
+{
+ "data": {
+  "policies": 677991,
+  "claims": 26405,
+  "train": 474593,
+  "test_unseen": 203398,
+  "segments_evaluated": 54,
+  "large_loss_load": 1.291
+ },
+ "portfolio_test": {
+  "premium": 20699279,
+  "claims": 18435742,
+  "combined_ratio": 1.041
+ },
+ "policy_level": {
+  "gini_busla": 0.334,
+  "gini_current_tariff": 0.118,
+  "top10pct_loss_ratio": 2.596,
+  "bottom10pct_loss_ratio": 0.437
+ },
+ "segment_forecast": {
+  "mae_busla": 0.141,
+  "mae_carry_forward": 0.15,
+  "loss_making_segments_actual": 31,
+  "busla": {
+   "flagged": 30,
+   "correct": 30,
+   "false_alarms": 0,
+   "missed": 1,
+   "precision": 1.0,
+   "recall": 0.968
+  },
+  "carry_forward": {
+   "flagged": 30,
+   "correct": 30,
+   "false_alarms": 0,
+   "missed": 1,
+   "precision": 1.0,
+   "recall": 0.968
+  }
+ },
+ "impact_test_portfolio": {
+  "baseline_result": -845873,
+  "gain_by_elasticity": {
+   "0.5": 1847897,
+   "1.0": 2157540,
+   "1.5": 2467183
+  }
+ },
+ "top_drivers": {
+  "BonusMalus": 45953.0,
+  "DrivAge": 10268.0,
+  "Region": 8542.0,
+  "Density": 5846.0,
+  "VehBrand": 5212.0,
+  "VehAge": 4779.0,
+  "VehPower": 2141.0,
+  "VehGas": 1440.0,
+  "Area": 845.0
+ },
+ "worst_segments": [
+  {
+   "segment": "18-25 | old 8+ | rural | has-malus",
+   "policies": 3377,
+   "cr_busla": 2.531,
+   "cr_actual": 2.327,
+   "cr_carry_forward": 2.701
+  },
+  {
+   "segment": "66+ | mid 3-7 | rural | has-malus",
+   "policies": 489,
+   "cr_busla": 2.51,
+   "cr_actual": 3.311,
+   "cr_carry_forward": 3.209
+  },
+  {
+   "segment": "66+ | old 8+ | rural | has-malus",
+   "policies": 535,
+   "cr_busla": 2.347,
+   "cr_actual": 1.709,
+   "cr_carry_forward": 2.285
+  },
+  {
+   "segment": "18-25 | mid 3-7 | rural | has-malus",
+   "policies": 1555,
+   "cr_busla": 2.243,
+   "cr_actual": 3.122,
+   "cr_carry_forward": 2.33
+  },
+  {
+   "segment": "66+ | new 0-2 | rural | has-malus",
+   "policies": 450,
+   "cr_busla": 2.217,
+   "cr_actual": 1.85,
+   "cr_carry_forward": 1.688
+  },
+  {
+   "segment": "18-25 | new 0-2 | rural | has-malus",
+   "policies": 1072,
+   "cr_busla": 2.185,
+   "cr_actual": 1.742,
+   "cr_carry_forward": 2.238
+  },
+  {
+   "segment": "18-25 | old 8+ | urban | has-malus",
+   "policies": 2793,
+   "cr_busla": 2.127,
+   "cr_actual": 1.566,
+   "cr_carry_forward": 1.887
+  },
+  {
+   "segment": "18-25 | mid 3-7 | urban | has-malus",
+   "policies": 1314,
+   "cr_busla": 2.057,
+   "cr_actual": 2.653,
+   "cr_carry_forward": 1.582
+  }
+ ]
+}
