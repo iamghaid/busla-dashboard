@@ -1,449 +1,490 @@
-<title>بوصلة · قرارات التجديد</title>
+<title>بوصلة · منصة قرارات التجديد</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: the insurer's renewal desk, the screen an underwriter opens every morning
-   IDEA an approvals inbox with an AI colleague: every renewing customer arrives with Busla's decision, the reason in plain Arabic, and the money in riyals
-   PICTURE the month at a glance (one square per customer, coloured by decision) in a deep navy band; below, the worklist grouped by decision, and for one customer a price ladder plus the assistant that explains it
-   COLOUR navy-to-ink band with faint compass rings, soft blue-white page, decision colours: raise orange, raise+deductible red, protect blue, keep green; assistant violet
-   TYPE Thmanyah Sans (local) with IBM Plex Sans Arabic fallback
-   LAYOUT laptop: band (finding right, squares left), then grouped list 1.6fr + customer/assistant 1fr; phone: band, list, customer */
+/* VOICE work: an insurer's internal decision system, built to the standard of a Saudi regulator's platform
+   IDEA the underwriter's renewal register: search, open a customer, read the decision and its basis, check it against the IA's six pricing standards, approve, export
+   PICTURE the register itself (10 rows a page) beside the customer file and its price ladder; the assistant sits as a third column
+   COLOUR white ground, warm grey surfaces, near-black ink, one deep petrol green for actions; decisions marked by small muted squares, "keep" stays grey
+   TYPE Thmanyah Sans only (local, embedded in the private copy)
+   LAYOUT one screen at 1440x900: top bar, figures strip, tabs, three columns (register, file, assistant); below 1100px everything stacks */
 /*FONTS*/
-@font-face{font-family:"BZ Ar";font-weight:400;src:local("thmanyah sans Regular"),local("thmanyahsans-Regular");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"BZ Ar";font-weight:700;src:local("thmanyah sans Bold"),local("thmanyahsans-Bold");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"BZ Ar";font-weight:900;src:local("thmanyah sans Black"),local("thmanyahsans-Black");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Thmanyah";font-weight:400;src:local("thmanyah sans Regular"),local("thmanyahsans-Regular")}
+@font-face{font-family:"Thmanyah";font-weight:700;src:local("thmanyah sans Bold"),local("thmanyahsans-Bold")}
+@font-face{font-family:"Thmanyah";font-weight:900;src:local("thmanyah sans Black"),local("thmanyahsans-Black")}
 :root{color-scheme:light dark;
---page:light-dark(#EEF3F9,#090F18);--surface:light-dark(#FFFFFF,#111B28);--raised:light-dark(#F1F5FA,#18253A);--border:light-dark(#E1E8F0,#223349);
---ink:light-dark(#0D1B2E,#E8EEF5);--ink2:light-dark(#5A6A7D,#9AABBF);
---raise:light-dark(#C4561C,#F59E52);--raise-bg:light-dark(#FDEDE0,#3A2516);
---deduct:light-dark(#B42A22,#F47272);--deduct-bg:light-dark(#FCE8E6,#3A1C1C);
---protect:light-dark(#2266C4,#5EA3F4);--protect-bg:light-dark(#E3EEFC,#152D4C);
---keep:light-dark(#167A53,#45D09C);--keep-bg:light-dark(#E1F3EA,#12322A);
---ai:light-dark(#6A4DD8,#A895FF);--ai-bg:light-dark(#F1EDFF,#221B40);
---shadow:light-dark(0 1px 2px rgba(13,27,46,.05),0 0 0 transparent) ;
---bandink:#ECF2F8;--bandink2:#9DB0C6}
+--bg:light-dark(#FFFFFF,#111312);--panel:light-dark(#FFFFFF,#171A19);--soft:light-dark(#F6F6F3,#1D211F);--soft2:light-dark(#EEEEEA,#252A28);
+--line:light-dark(#E3E3DE,#2B302E);--line2:light-dark(#CFCFC8,#3A403D);
+--ink:light-dark(#151615,#ECEDEA);--ink2:light-dark(#5A5C58,#A5A8A3);--ink3:light-dark(#8B8D87,#7C807B);
+--brand:light-dark(#0D5C4E,#56B89D);--brand-ink:light-dark(#FFFFFF,#0E1A17);--brand-t:light-dark(#E7F0ED,#16302A);
+--raise:light-dark(#A8521C,#E0965E);--deduct:light-dark(#9B2F27,#E07A70);--protect:light-dark(#2D5C96,#7FA9E0);--keep:light-dark(#8B8D87,#7C807B);
+--ok:light-dark(#2F6B3A,#7CC48A);--bad:light-dark(#9B2F27,#E07A70);--warn:light-dark(#8A6212,#D8B25A)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{background:var(--page)}
-body{margin:0;color:var(--ink);font:15px/1.6 "BZ Ar","IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;direction:rtl;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
+html,body{height:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:14px/1.55 "Thmanyah",system-ui,sans-serif;font-variant-numeric:tabular-nums;direction:rtl;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
 bdi{unicode-bidi:isolate}
-.in{max-width:1440px;margin:0 auto;padding-left:max(2.4vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.4vw,16px,env(safe-area-inset-right,0px))}
+.gut{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
-/* band */
-.band{position:relative;overflow:hidden;color:var(--bandink);background:radial-gradient(120% 140% at 0% 0%,#1D3A66 0%,#11233F 38%,#0A1628 75%);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:24px}
-.band::before{content:"";position:absolute;inset:auto auto -260px -220px;width:720px;height:720px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 46px);pointer-events:none}
-.band>.in{position:relative}
-.nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.mark{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.09);display:grid;place-items:center;flex:none}
-.brand{font-weight:900;font-size:19px;line-height:1.15}.brand small{display:block;font-weight:400;font-size:12.5px;color:var(--bandink2)}
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;height:58px;border-bottom:1px solid var(--line);flex:none;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-weight:900;font-size:21px;letter-spacing:-.01em;line-height:1}
+.logo .sep{width:1px;height:22px;background:var(--line2)}
+.logo span{font-size:13.5px;color:var(--ink2)}
+.ctx{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+.ctx b{color:var(--ink);font-weight:700}
 .sp{flex:1}
-.tabs{display:inline-flex;background:rgba(255,255,255,.08);border-radius:11px;padding:3px;gap:2px}
-.tabs button{border:0;background:transparent;border-radius:9px;padding:7px 18px;min-height:38px;color:var(--bandink2)}
-.tabs button.on{background:#ECF2F8;color:#0D1B2E;font-weight:700}
-.ghost{border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--bandink2);border-radius:10px;padding:7px 12px;min-height:38px;font-size:13px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:end;margin-top:24px}
-.kick{font-size:13.5px;color:var(--bandink2);margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.aitag{display:inline-flex;align-items:center;gap:6px;background:rgba(168,149,255,.16);color:#CFC5FF;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
-h1{margin:0;font-size:clamp(28px,3.4vw,46px);line-height:1.15;font-weight:900;max-width:17ch}
-h1 em{font-style:normal;color:#F59E52}h1 i{font-style:normal;color:#5EA3F4}
-.money{display:flex;gap:30px;flex-wrap:wrap;margin-top:20px}
-.money>div{border-inline-start:2px solid rgba(255,255,255,.16);padding-inline-start:12px}
-.money .k{font-size:12.5px;color:var(--bandink2)}.money .v{font-size:25px;font-weight:700;line-height:1.3}
-.money .v .to{color:#45D09C}.money .v small{font-size:14px;font-weight:400;color:var(--bandink2)}
-.grid-wrap{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 18px;backdrop-filter:blur(2px)}
-.grid-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--bandink2);margin-bottom:10px}
-.grid-h b{color:var(--bandink);font-size:14.5px}
-.cells{display:flex;flex-wrap:wrap;gap:4px}
-.cell{width:19px;height:19px;border-radius:5px;border:0;padding:0;position:relative;transition:transform .12s}
-.cell:hover{transform:scale(1.25);z-index:1}
-.cell.ok::after{content:"";position:absolute;inset:5.5px;border-radius:50%;background:#0A1628}
-.cell.sel{outline:2px solid #fff;outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--bandink2)}
-.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
-.prog{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--bandink2)}
-.prog .t{flex:1;height:6px;background:rgba(0,0,0,.35);border-radius:4px;overflow:hidden}.prog .t b{display:block;height:100%;background:#45D09C;transition:width .25s}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:6px;padding:0 12px;height:34px;font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn svg{flex:none}
+.icon{border:1px solid var(--line2);background:var(--panel);border-radius:6px;width:34px;height:34px;display:grid;place-items:center}
 
-/* work */
-.work{padding-top:20px;padding-bottom:30px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 14px;min-height:38px;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
-.chip.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);font-weight:700}
-.chip i{width:9px;height:9px;border-radius:50%}
-.chip em{font-style:normal;color:var(--ink2);font-weight:400}
-.bulk{margin-inline-start:auto;background:var(--ink);color:var(--page);border:0;border-radius:11px;padding:8px 16px;min-height:40px;font-weight:700}
-.bulk:disabled{opacity:.4;cursor:default}
-.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:16px;align-items:start}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(13,27,46,.04),0 8px 24px -12px rgba(13,27,46,.10)}
-.list{overflow:hidden}
-.lh,.it{display:grid;grid-template-columns:minmax(150px,1.45fr) minmax(160px,1.35fr) 118px 92px;gap:14px;align-items:center;padding:10px 18px}
-.lh{font-size:12.5px;color:var(--ink2);border-bottom:1px solid var(--border)}
-.rows{max-height:min(66vh,760px);overflow-y:auto}
-.gh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:9px 18px;background:var(--raised);border-bottom:1px solid var(--border);font-size:13.5px}
-.gh i{width:10px;height:10px;border-radius:3px}.gh b{font-size:14px}.gh span{color:var(--ink2)}
-.gh{flex-wrap:wrap}.gh .sum{margin-inline-start:auto;font-size:12.5px}
-.it{border-bottom:1px solid var(--border);cursor:pointer;position:relative}
-.it:hover{background:var(--raised)}
-.it.sel{background:var(--protect-bg)}
-.it.sel::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--protect)}
-.who b{display:block;font-size:14px}.who span{font-size:12.5px;color:var(--ink2)}
-.dec{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-weight:700;font-size:12.5px;white-space:nowrap;justify-self:start}
-.d-raise{background:var(--raise-bg);color:var(--raise)}.d-deduct{background:var(--deduct-bg);color:var(--deduct)}.d-protect{background:var(--protect-bg);color:var(--protect)}.d-keep{background:var(--keep-bg);color:var(--keep)}
-.price{display:flex;align-items:baseline;gap:6px;white-space:nowrap;font-size:14px;flex-wrap:wrap}
-.price .old{color:var(--ink2)}.price .ar{color:var(--ink2);font-size:12px}
-.price .up{font-size:12px;color:var(--raise);font-weight:700}
-.mg{direction:ltr;display:grid;grid-template-columns:1fr 1fr;height:9px;border-radius:5px;overflow:hidden;background:var(--raised);position:relative}
-.mg::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2)}
-.mg .l{display:flex;justify-content:flex-end}.mg .l b{background:var(--deduct);height:100%}.mg .r b{display:block;background:var(--keep);height:100%}
-.mgt{font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap}
-.appr{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:5px 12px;min-height:34px;font-size:13px;white-space:nowrap}
-.appr.done{background:var(--keep-bg);color:var(--keep);border-color:transparent;font-weight:700}
-.na{font-size:12.5px;color:var(--ink2)}
-.more{display:block;width:100%;border:0;background:transparent;color:var(--protect);padding:10px;font-size:13.5px;border-bottom:1px solid var(--border)}
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);flex:none}
+.fig{padding:11px 16px;border-inline-start:1px solid var(--line)}
+.fig:first-child{border-inline-start:0;padding-inline-start:0}
+.fig .k{font-size:12.5px;color:var(--ink2)}
+.fig .v{font-size:22px;font-weight:700;line-height:1.3;white-space:nowrap}
+.fig .v small{font-size:13px;font-weight:400;color:var(--ink2)}
+.fig .bar{height:4px;background:var(--soft2);border-radius:2px;margin-top:6px;overflow:hidden}.fig .bar b{display:block;height:100%;background:var(--brand)}
 
-/* customer */
-.panel{padding:18px;position:sticky;top:12px}
-.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.ph h2{margin:0;font-size:20px;line-height:1.3}.ph .id{font-size:12.5px;color:var(--ink2)}
-.verdict{margin:14px 0 4px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.6}
-.verdict b{display:block;font-size:13px;margin-bottom:2px}
-.v-raise{background:var(--raise-bg)}.v-raise b{color:var(--raise)}.v-deduct{background:var(--deduct-bg)}.v-deduct b{color:var(--deduct)}.v-protect{background:var(--protect-bg)}.v-protect b{color:var(--protect)}.v-keep{background:var(--keep-bg)}.v-keep b{color:var(--keep)}
-.sec{font-size:12.5px;color:var(--ink2);margin:16px 0 6px}
-.ladder{position:relative;direction:ltr;height:118px;margin:4px 8px 0}
-.ladder .axis{position:absolute;left:0;right:0;top:56px;height:8px;border-radius:4px;overflow:hidden;display:flex}
-.ladder .loss{background:color-mix(in srgb,var(--deduct) 22%,transparent)}.ladder .gain{background:color-mix(in srgb,var(--keep) 22%,transparent);flex:1}
-.mk{position:absolute;top:60px;transform:translate(-50%,-50%)}
-.mk.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--surface)}
-.mk.cost{width:3px;height:30px;border-radius:2px;background:var(--deduct)}
-.mk.mkt{width:10px;height:10px;transform:translate(-50%,-50%) rotate(45deg);background:var(--ink2)}
-.lab{position:absolute;transform:translateX(-50%);font-size:12px;line-height:1.25;text-align:center;white-space:nowrap;direction:rtl}
-.lab b{display:block;font-size:13px}
-.lab.up{bottom:68px}.lab.up2{bottom:98px}.lab.dn{top:76px}
-.arrow{position:absolute;top:58px;height:4px;border-radius:2px;background:var(--protect)}
-.arrow::after{content:"";position:absolute;right:-6px;top:-3px;border:5px solid transparent;border-left-color:var(--protect)}
-.zone{display:flex;justify-content:space-between;font-size:11.5px;margin:0 8px}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.fact{background:var(--raised);border-radius:10px;padding:8px 10px}.fact .k{font-size:12px;color:var(--ink2)}.fact .v{font-size:16px;font-weight:700}
-.go{width:100%;margin-top:14px;background:var(--ink);color:var(--page);border:0;border-radius:12px;min-height:46px;font-weight:700;font-size:15px}
-.go.done{background:var(--keep);color:#fff}
-.truth{font-size:12.5px;color:var(--ink2);margin:10px 0 0;padding:8px 10px;border:1px dashed var(--border);border-radius:9px}
-.kbd{font-size:12px;color:var(--ink2);margin-top:8px}
-.kbd kbd{font:inherit;border:1px solid var(--border);border-radius:5px;padding:0 5px;background:var(--raised)}
+/* tabs */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);flex:none;align-items:flex-end;height:42px}
+.tabs button{border:0;background:none;padding:0 0 10px;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.tabs .note{margin-inline-start:auto;font-size:12.5px;color:var(--ink3);padding-bottom:11px}
+
+/* main */
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 330px;gap:0}
+.col{min-height:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--line)}
+.col:first-child{border-inline-start:0}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;flex:none}
+.ch h2{margin:0;font-size:15px;font-weight:700}
+.ch .meta{font-size:12.5px;color:var(--ink2)}
+.col:first-child .ch,.col:first-child .tool,.col:first-child .pg{padding-inline-start:0}
+
+/* register */
+.tool{display:flex;gap:8px;align-items:center;padding:0 16px 10px;flex:none;flex-wrap:wrap}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;height:34px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);padding:0 34px 0 10px}
+.search input:focus,.ask input:focus,select:focus,.mod input:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+.search svg{position:absolute;right:10px;top:9px;color:var(--ink3)}
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;border:1px solid var(--line2);border-radius:6px;overflow:hidden;height:34px}
+.seg button{border:0;border-inline-start:1px solid var(--line2);background:var(--panel);padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button:first-child{border-inline-start:0}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.seg button em{font-style:normal;color:var(--ink3);font-size:12px}.seg button.on em{color:inherit;opacity:.7}
+select{height:34px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);padding:0 8px;font-size:13px}
+.active{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px;flex:none}
+.col:first-child .active{padding-inline-start:0}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--brand-t);color:var(--brand);border:0;border-radius:4px;padding:2px 8px;font-size:12.5px}
+.tblw{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--bg);text-align:start;font-weight:400;color:var(--ink2);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+th:first-child,td:first-child{padding-inline-start:0}
+td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--soft)}
+tr.r.sel td{background:var(--brand-t)}
+tr.r.sel td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
+.idc b{display:block;font-weight:700;font-size:13.5px}.idc span{font-size:12px;color:var(--ink2)}
+.d{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+.d i{width:9px;height:9px;border-radius:2px;flex:none}
+.num{font-size:13.5px}
+.up{color:var(--raise);font-size:12px;font-weight:700;margin-inline-start:4px}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.st{font-size:12.5px;color:var(--ink3)}.st.a{color:var(--ok);font-weight:700}.st.x{color:var(--bad);font-weight:700}.st.m{color:var(--warn);font-weight:700}
+.pg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid var(--line);flex:none;font-size:13px;color:var(--ink2)}
+.pg .pb{border:1px solid var(--line2);background:var(--panel);border-radius:6px;height:30px;min-width:30px;padding:0 8px;font-size:13px}
+.pg .pb.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.pg .pb:disabled{opacity:.4;cursor:default}
+.empty{padding:40px 10px;text-align:center;color:var(--ink2)}
+
+/* customer file */
+.file{flex:1;min-height:0;overflow:auto;padding:0 16px 14px}
+.fh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fh h3{margin:0;font-size:18px;font-weight:700;line-height:1.3}.fh .sub{font-size:12.5px;color:var(--ink2)}
+.decbox{margin-top:12px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start}
+.decbox i{width:12px;height:12px;border-radius:3px;margin-top:5px}
+.decbox b{font-size:15px}.decbox p{grid-column:2;margin:0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.lbl{font-size:12.5px;color:var(--ink2);margin:14px 0 4px;display:flex;justify-content:space-between}
+.ladder{position:relative;direction:ltr;height:100px;margin:0 6px}
+.ladder .axis{position:absolute;left:0;right:0;top:50px;height:6px;border-radius:3px;display:flex;overflow:hidden}
+.ladder .lo{background:color-mix(in srgb,var(--bad) 20%,transparent)}.ladder .hi{background:color-mix(in srgb,var(--ok) 20%,transparent);flex:1}
+.mk{position:absolute;top:53px;transform:translate(-50%,-50%)}
+.mk.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--bg)}
+.mk.cost{width:2px;height:26px;background:var(--bad)}
+.mk.mkt{width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:var(--ink3)}
+.lab{position:absolute;transform:translateX(-50%);font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;direction:rtl;color:var(--ink2)}
+.lab b{display:block;font-size:12.5px;color:var(--ink)}
+.lab.u1{bottom:60px}.lab.u2{bottom:86px}.lab.d1{top:68px}
+.arw{position:absolute;top:52px;height:3px;background:var(--brand)}
+.zone{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin:0 6px}
+.std{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.std .row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 10px;border-top:1px solid var(--line);font-size:13px}
+.std .row:first-child{border-top:0}
+.std .row span:nth-child(3){font-size:12px;color:var(--ink2);white-space:nowrap}
+.std .c{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.std .c.ok{background:var(--ok)}.std .c.no{background:var(--bad)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;margin-top:12px}
+.facts div{padding:7px 10px;border-inline-start:1px solid var(--line)}.facts div:first-child{border-inline-start:0}
+.facts .k{font-size:11.5px;color:var(--ink2);white-space:nowrap}.facts .v{font-size:14px;font-weight:700}
+.fact-bar{flex:none;padding:10px 16px 12px;border-top:1px solid var(--line)}.fact-bar:empty{display:none}
+.acts{display:flex;gap:8px}
+.acts .btn{flex:1;justify-content:center;height:38px}
+.mod{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}
+.mod input{width:120px;height:34px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);padding:0 8px;direction:ltr;text-align:right}
+.truth{font-size:12px;color:var(--ink3);margin-top:10px}
 
 /* assistant */
-.ai{margin-top:16px;border:1px solid color-mix(in srgb,var(--ai) 30%,var(--border));border-radius:14px;overflow:hidden}
-.ai-h{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--ai-bg)}
-.ai-av{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#7A5CF0,#4C8DF6);display:grid;place-items:center;flex:none}
-.ai-h b{font-size:14px;display:block;line-height:1.2}.ai-h span{font-size:12px;color:var(--ink2)}
-.msgs{padding:12px;display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto}
-.m{max-width:92%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.65}
-.m.bot{background:var(--raised);align-self:flex-start;border-start-start-radius:4px}
-.m.me{background:var(--ai);color:#fff;align-self:flex-end;border-start-end-radius:4px;font-size:13.5px}
-.m ul{margin:6px 0 0;padding:0;list-style:none}.m li{padding:3px 0}
-.drv{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;font-size:13px;padding:4px 0}
-.drv .tr{height:8px;direction:ltr;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-radius:4px;overflow:hidden;position:relative}
-.drv .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ink2)}
-.drv .tr .l{display:flex;justify-content:flex-end}.drv .tr .l b{background:var(--keep)}.drv .tr .r b{display:block;height:100%;background:var(--deduct)}
-.drv .n{font-weight:700;text-align:end;font-size:12.5px}
-.letter{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:6px;white-space:pre-line;font-size:13.5px}
-.copy{margin-top:6px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:3px 10px;font-size:12.5px}
-.typing{display:inline-flex;gap:4px;padding:12px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
-.qs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
-.q{border:1px solid color-mix(in srgb,var(--ai) 35%,var(--border));background:var(--surface);color:var(--ai);border-radius:999px;padding:5px 12px;font-size:13px;min-height:34px}
-.q:disabled{opacity:.45}
-.ai-f{font-size:11.5px;color:var(--ink2);padding:0 12px 10px}
-.foot{margin-top:16px;font-size:12.5px;color:var(--ink2);max-width:120ch}
+.as{background:var(--soft)}
+.as .ch{border-bottom:1px solid var(--line)}
+.av{width:22px;height:22px;border-radius:5px;background:var(--brand);display:grid;place-items:center;flex:none}
+.msgs{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.m{font-size:13.5px;line-height:1.65;max-width:94%}
+.m.b{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;border-start-start-radius:2px;padding:8px 11px}
+.m.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:8px;border-start-end-radius:2px;padding:6px 11px}
+.m ul{margin:4px 0 0;padding-inline-start:16px}.m li{margin:2px 0}
+.m .act{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--brand);border:1px solid color-mix(in srgb,var(--brand) 40%,transparent);border-radius:4px;padding:1px 7px;background:none}
+.drv{display:grid;grid-template-columns:minmax(0,1fr) 54px 40px;gap:6px;align-items:center;font-size:12.5px;padding:2px 0}
+.drv .tr{height:6px;direction:ltr;display:grid;grid-template-columns:1fr 1fr;background:var(--soft2);border-radius:3px;overflow:hidden;position:relative}
+.drv .tr .l{display:flex;justify-content:flex-end}.drv .tr .l b{background:var(--ok)}.drv .tr .r b{display:block;height:100%;background:var(--bad)}
+.drv .n{text-align:end;font-weight:700}
+.letter{white-space:pre-line;background:var(--soft);border-radius:6px;padding:8px 10px;margin-top:6px;font-size:13px}
+.typing{display:inline-flex;gap:4px}.typing i{width:5px;height:5px;border-radius:50%;background:var(--ink3);animation:t 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes t{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.sug{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 0;flex:none}
+.sug button{border:1px solid var(--line2);background:var(--panel);border-radius:4px;padding:3px 9px;font-size:12.5px;color:var(--ink2)}
+.sug button:hover{color:var(--ink);border-color:var(--ink3)}
+.ask{display:flex;gap:6px;padding:10px 14px 14px;flex:none}
+.ask input{flex:1;height:36px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);padding:0 10px}
+.as .foot{font-size:11.5px;color:var(--ink3);padding:0 14px 10px}
 
-/* companies */
-.banner{background:var(--raise-bg);border-radius:10px;padding:9px 13px;font-size:13.5px;margin-bottom:14px}
-.cos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.co{padding:18px;display:flex;flex-direction:column;gap:12px}
-.co h3{margin:0;font-size:18px}
-.gauge{direction:ltr;position:relative;height:56px;margin:26px 4px 0}
-.gauge .t{position:absolute;left:0;right:0;top:24px;height:8px;border-radius:4px;display:flex;overflow:hidden}
-.gauge .be{position:absolute;top:16px;width:2px;height:24px;background:var(--ink);transform:translateX(-50%)}
-.gauge .lab{top:42px}.gauge .lab.top{top:auto;bottom:38px}
-.frow{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:10px;align-items:center;font-size:13px}
-.frow .tr{height:7px;background:var(--raised);border-radius:4px;overflow:hidden;direction:ltr}.frow .tr b{display:block;height:100%;background:var(--ink2);border-radius:4px}
-.frow .tr b.hot{background:var(--raise)}
+/* other tabs */
+.page{flex:1;min-height:0;overflow:auto;padding-top:16px;padding-bottom:20px}
+.banner{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:14px;color:var(--ink2)}
+.cos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.co{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.co h3{margin:0;font-size:16px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:10px;align-items:center;font-size:13px}
+.frow .tr{height:6px;background:var(--soft2);border-radius:3px;overflow:hidden;direction:ltr}.frow .tr b{display:block;height:100%;background:var(--ink3)}.frow .tr b.hot{background:var(--raise)}
 .frow .n{text-align:end;font-weight:700}
+.big{font-size:30px;font-weight:900;line-height:1}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;font-size:13px;z-index:9;max-width:90vw}
 
-@media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}.main{grid-template-columns:minmax(0,1fr)}.panel{position:static}.rows{max-height:62vh}.cos{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.lh{display:none}.it{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who ap" "price price" "mg mg";gap:8px 12px}
-.it .who{grid-area:who}.it .price{grid-area:price}.it .ap{grid-area:ap;justify-self:end}.it .mgc{grid-area:mg}
-.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.money{gap:16px}.money .v{font-size:20px}.cell{width:17px;height:17px}}
+@media (max-width:1400px){.hide-m{display:none}.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 300px}}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.as{grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--line);min-height:420px}}
+@media (max-width:1180px),(max-height:700px){html,body{height:auto}body{display:block}.main{display:grid}.tblw,.file,.msgs{overflow:visible}.col{min-height:auto}}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.col{border-inline-start:0;border-top:1px solid var(--line)}.col:first-child{border-top:0}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-inline-start:0;padding-inline-start:0;border-bottom:1px solid var(--line)}.top{flex-wrap:wrap;height:auto;padding-block:10px}.ctx{display:none}.hide-s{display:none}.cos{grid-template-columns:minmax(0,1fr)}.col:first-child .ch,.col:first-child .tool,.col:first-child .pg,.col:first-child .active{padding-inline-start:0}.ch,.tool,.pg,.file,.active{padding-inline:0}.tblw{overflow-x:auto}.tabs{overflow-x:auto}.tabs .note{display:none}}
 </style>
 
-<header class="band">
- <div class="in">
-  <nav class="nav">
-   <span class="mark"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"/><path d="M12 4 L14.6 12 L12 20 L9.4 12 Z" fill="#fff" opacity=".35"/><path d="M12 4 L14.6 12 L9.4 12 Z" fill="#F59E52"/></svg></span>
-   <div class="brand">بوصلة<small>قرارات التجديد · مساحة عمل الاكتواري ومدير الاكتتاب</small></div>
-   <span class="sp"></span>
-   <div class="tabs" role="tablist"><button class="on" data-tab="ind" role="tab" id="t-ind">الأفراد</button><button data-tab="co" role="tab" id="t-co">الشركات</button></div>
-   <button class="ghost" id="theme" type="button">فاتح / داكن</button>
-  </nav>
-  <div class="hero" id="hero-ind">
-   <div>
-    <p class="kick"><span id="kick"></span><span class="aitag">✦ قرارات بالذكاء الاصطناعي</span></p>
-    <h1 id="headline"></h1>
-    <div class="money">
-     <div><div class="k">ربح العيّنة المتوقع: الآن ← بعد القرارات</div><div class="v" id="m1"></div></div>
-     <div><div class="k">يحتاج قرارك</div><div class="v" id="m2"></div></div>
-    </div>
-   </div>
-   <div class="grid-wrap">
-    <div class="grid-h"><b>كل مربع عميل يجدد هذا الشهر</b><span>اضغط مربعًا لتفتحه</span></div>
-    <div class="cells" id="cells" role="listbox" aria-label="العملاء"></div>
-    <div class="legend" id="legend"></div>
-    <div class="prog"><span id="progt"></span><span class="t"><b id="progb"></b></span></div>
-   </div>
-  </div>
-  <div class="hero" id="hero-co" hidden>
-   <div>
-    <p class="kick">شركات التوصيل · مثال توضيحي</p>
-    <h1>قرار واحد لكل شركة، محسوب من <em>كل دراجة</em> فيها.</h1>
-   </div>
-   <div class="grid-wrap" style="font-size:14.5px;line-height:1.75;color:var(--bandink2)">بوصلة تقرأ بيانات التشغيل لكل دراجة (المسافة، ساعات الليل والذروة، الفرملة القوية، أعمار السائقين)، تحسب خطرها، ثم تجمعها في سعر وشروط للشركة. الطريقة مثبتة على بيانات قيادة: حصة الحوادث في أخطر 10% لسائق بلا ماضٍ ارتفعت من <b style="color:#ECF2F8">27%</b> إلى <b style="color:#ECF2F8">55%</b>.</div>
-  </div>
+<header class="top gut">
+ <div class="logo">
+  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--brand)"/><path d="M16 6.5a9.5 9.5 0 1 1-8.2 4.7" fill="none" stroke="var(--brand-ink)" stroke-width="2" stroke-linecap="round"/><path d="M21.5 10.5 17.4 17.4 14.6 14.6Z" fill="var(--brand-ink)"/><path d="M10.5 21.5 14.6 14.6 17.4 17.4Z" fill="var(--brand-ink)" opacity=".45"/><circle cx="16" cy="26" r="1.6" fill="var(--brand-ink)"/></svg>
+  <b>بوصلة</b><span class="sep"></span><span>منصة قرارات التجديد</span>
  </div>
+ <div class="ctx hide-s"><span>الشركة:</span><b>شركة تأمين (بيئة تجريبية)</b><span>·</span><span>دورة التجديد:</span><b>ديسمبر 2026</b></div>
+ <span class="sp"></span>
+ <input type="file" id="file" accept=".csv,text/csv" hidden>
+ <button class="btn" id="b-imp" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L7 8m5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>استيراد CSV</button>
+ <button class="btn" id="b-exp" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>تصدير القرارات</button>
+ <button class="btn pri" id="b-ia" type="button">تقرير الأسس لهيئة التأمين</button>
+ <button class="icon" id="theme" type="button" aria-label="الوضع الفاتح أو الداكن"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
 </header>
 
-<main class="in work">
- <section id="ind">
-  <div class="bar" id="filters"></div>
-  <div class="main">
-   <div class="card list">
-    <div class="lh"><span>العميل</span><span>السعر: المعروض ← المقترح</span><span>هامشه مقابل الكلفة</span><span></span></div>
-    <div class="rows" id="rows"></div>
-   </div>
-   <aside class="card panel" id="panel" aria-live="polite"></aside>
-  </div>
-  <p class="foot">العملاء عيّنة من <b id="ntest"></b> عميل اختبار حقيقي لم يرهم النموذج (eudirectlapse من CASdatasets: الأسعار والسعر الفني ومن غادر كلها حقيقية، بالأصل باليورو). المبالغ هنا محوّلة إلى الريال بسعر تقريبي ثابت: 1 يورو = <span id="rate"></span> ريال. «الكلفة» هي السعر الفني للعميل كما في البيانات. احتمال المغادرة وأسبابه من نموذج بوصلة (LightGBM) المدرّب على 16 ألف تجديد. الربح المتوقع تقديري. سقف الرفع 20% عن سعر السنة الماضية، وما يتجاوزه يُغطّى بالتحمّل. القرار النهائي للاكتواري.</p>
- </section>
+<section class="figs gut" id="figs"></section>
 
- <section id="co" hidden>
-  <div class="banner">مثال توضيحي لشكل الشاشة: أرقام الشركات هنا مفترضة وليست نتائج نموذج، لعدم توفر بيانات عامة لشركات التوصيل.</div>
-  <div class="cos" id="cos"></div>
+<nav class="tabs gut" role="tablist">
+ <button class="on" data-t="reg" role="tab">قائمة التجديد</button>
+ <button data-t="co" role="tab">الشركات <span style="color:var(--ink3);font-size:12px">(مثال)</span></button>
+ <button data-t="log" role="tab">سجل القرارات <span id="logn" style="color:var(--ink3);font-size:12px"></span></button>
+ <span class="note" id="src"></span>
+</nav>
+
+<main class="main gut" id="v-reg">
+ <section class="col">
+  <div class="ch"><h2>العملاء</h2><span class="meta" id="count"></span></div>
+  <div class="tool">
+   <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="ابحث برقم العميل أو المنطقة، مثل C-17079 أو Reg7" aria-label="بحث"></label>
+   <select id="sort" aria-label="الترتيب"><option value="stake">الأعلى أثرًا ماليًا</option><option value="p">الأعلى احتمال مغادرة</option><option value="marg">الأقل هامشًا</option><option value="id">رقم العميل</option></select>
+  </div>
+  <div class="tool"><div class="seg" id="seg"></div></div>
+  <div class="active" id="active"></div>
+  <div class="tblw"><table><thead><tr><th>العميل</th><th>القرار</th><th class="hide-s">المعروض</th><th>المقترح</th><th class="hide-s hide-m">الهامش</th><th class="hide-s">المغادرة</th><th class="hide-s">الحالة</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="pg" id="pg"></div>
+ </section>
+ <section class="col"><div class="ch"><h2>ملف العميل</h2><span class="meta" id="fmeta"></span></div><div class="file" id="file-v"></div><div class="fact-bar" id="file-a"></div></section>
+ <section class="col as">
+  <div class="ch"><span class="av"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z" fill="var(--brand-ink)"/></svg></span><h2>مساعد بوصلة</h2><span class="meta">يشرح وينفّذ</span></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="sug" id="sug"></div>
+  <form class="ask" id="ask"><input id="askq" placeholder="اسأل أو اطلب، مثل: اعرض اللي مغادرتهم فوق 30%" aria-label="اسأل المساعد" autocomplete="off"><button class="btn pri" type="submit">إرسال</button></form>
+  <div class="foot">يجيب من مخرجات نموذج بوصلة لكل عميل، ولا يخترع أرقامًا.</div>
  </section>
 </main>
+
+<main class="page gut" id="v-co" hidden>
+ <div class="banner">مثال توضيحي لشكل الشاشة: أرقام الشركات مفترضة وليست نتائج نموذج، لعدم توفر بيانات عامة لشركات التوصيل. الطريقة مثبتة على بيانات قيادة حقيقية: حصة الحوادث في أخطر 10% لسائق بلا ماضٍ ارتفعت من 27% إلى 55%.</div>
+ <div class="cos" id="cos"></div>
+</main>
+
+<main class="page gut" id="v-log" hidden>
+ <div class="banner">كل اعتماد أو رفض أو تعديل يُسجَّل هنا مع وقته وسببه، ويدخل في تقرير الأسس لهيئة التأمين (المعيار 6).</div>
+ <div style="overflow-x:auto"><table><thead><tr><th>الوقت</th><th>العميل</th><th>الإجراء</th><th>القرار</th><th>السعر النهائي</th><th>المعايير</th><th>السبب</th></tr></thead><tbody id="logb"></tbody></table></div>
+</main>
+
+<div class="toast" id="toast" hidden role="status"></div>
 
 <script>/*DATA*/</script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const RATE=4.33;
-const num=v=>Math.abs(Math.round(v)).toLocaleString("en");
-const sar=v=>v<-0.5?`<bdi dir="rtl">خسارة ${num(v)} ريال</bdi>`:`<bdi dir="rtl">${num(v)} ريال</bdi>`;
-const sarT=v=>`${v<-0.5?"−":""}${num(v)} ريال`;
-const pct0=v=>Math.round(v*100)+"%",pct=v=>`<bdi dir="ltr">${pct0(v)}</bdi>`;
+const RATE=4.33,CAP=1.2;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DEC={
- deduct:{t:"ارفع + تحمّل",c:"var(--deduct)",band:"#F47272",g:"سعرهم أقل من كلفتهم بكثير"},
- raise:{t:"ارفع للسعر الفني",c:"var(--raise)",band:"#F59E52",g:"سعرهم أقل من كلفتهم"},
- protect:{t:"احمِه",c:"var(--protect)",band:"#5EA3F4",g:"رابحون وقد يغادرون"},
- keep:{t:"أبقِه",c:"var(--keep)",band:"#45D09C",g:"رابحون ومستقرون، أو سعرهم عند كلفتهم"}};
-const ORDER=["deduct","raise","protect","keep"];
-const CAP=1.2;
-$("rate").textContent=RATE;
+const N=v=>Math.round(Math.abs(v)).toLocaleString("en");
+const sar=v=>v<-0.5?`<bdi>خسارة ${N(v)} ريال</bdi>`:`<bdi>${N(v)} ريال</bdi>`;
+const num=v=>`<bdi>${N(v)}</bdi>`;
+const pct0=v=>Math.round(v*100)+"%",pct=v=>`<bdi dir="ltr">${pct0(v)}</bdi>`;
+const DEC={raise:{t:"ارفع للسعر الفني",s:"ارفع",c:"var(--raise)"},deduct:{t:"ارفع + تحمّل",s:"ارفع + تحمّل",c:"var(--deduct)"},protect:{t:"احمِه",s:"احمِه",c:"var(--protect)"},keep:{t:"أبقِه",s:"أبقِه",c:"var(--keep)"}};
+const ORDER=["raise","deduct","protect","keep"];
+const PAY={"1 per year":"دفعة سنوية","2 per year":"كل 6 أشهر","4 per year":"كل 3 أشهر","12 per year":"شهريًا"};
+const META=D.meta;
 
-/* all money converted from EUR to SAR once, here */
-const R=P.rows.map(r0=>{
- const r={...r0};["last","offer","tech","market","new","now","after"].forEach(k=>r[k]=r0[k]*RATE);
- let g=r.grp,atTech=false,nw=r.offer,rest=0;
- if(g==="raise"||g==="letgo"){
-  if((r.tech-r.offer)/r.offer<0.005){g="keep";atTech=true}
-  else{const cap=Math.max(r.offer,r.last*CAP);nw=Math.min(r.tech,cap);rest=r.tech-nw;g=rest>2?"deduct":"raise"}
- }
- const stake=g==="raise"||g==="deduct"?r.tech-r.offer:g==="protect"?r.p*Math.max(0,r.offer-r.tech):0;
- return {...r,g,atTech,nw,rest,stake,marg:(r.offer-r.tech)/r.tech};
-}).sort((a,b)=>ORDER.indexOf(a.g)-ORDER.indexOf(b.g)||b.stake-a.stake);
-const ACT=R.filter(r=>r.g!=="keep");
-const cnt=g=>R.filter(r=>r.g===g).length;
-const done=new Set();let filt="all",sel=R[0].id,showKeep=false;
-$("ntest").textContent=P.meta.test.toLocaleString("en");
+/* ---------- data ---------- */
+function decide(r){ // same rules as the model export; used for imported files
+ const lose=r.offer<r.tech&&(r.tech-r.offer)/r.offer>=0.005;
+ if(lose){const nw=Math.min(r.tech,Math.max(r.offer,r.last*CAP));return {g:r.tech-nw>2?"deduct":"raise",nw}}
+ return {g:r.p!=null&&r.p>=META.risk_cut?"protect":"keep",nw:r.offer};
+}
+function finish(r){
+ r.rest=Math.max(0,r.tech-r.nw);r.marg=(r.offer-r.tech)/r.tech;
+ r.stake=r.g==="raise"||r.g==="deduct"?r.tech-r.offer:r.g==="protect"?(r.p||0)*Math.max(0,r.offer-r.tech):0;
+ r.key=(r.id+" "+r.region).toLowerCase();return r}
+function fromSample(){return D.rows.map(a=>{const r={};D.cols.forEach((c,i)=>r[c]=a[i]);["last","offer","tech","market","nw","now","after"].forEach(k=>r[k]*=RATE);return finish(r)})}
+let ALL=fromSample(),SRC="sample";
+const status=new Map(),final=new Map(),LOG=[];
+let st={dec:"all",q:"",sort:"stake",pmin:null,amin:null,amax:null,page:0},sel=null;
+const PER=10;
 
-function who(r){return `${r.age} سنة · سيارة عمرها ${r.veh_age} ${r.veh_age>10?"سنة":"سنوات"}`}
-function years(n){return n===0?"هذا العام":n===1?"سنة":n===2?"سنتين":n<=10?`${n} سنوات`:`${n} سنة`}
-const PAY={"1 per year":"دفعة واحدة بالسنة","2 per year":"كل 6 أشهر","4 per year":"كل 3 أشهر","12 per year":"شهريًا"};
+/* ---------- IA pricing standards ---------- */
+function standards(r,price){
+ price=price??r.nw;const withDed=r.g==="deduct"&&price>=r.nw-0.5;
+ return [
+  {t:"أسعار عادلة وغير مبالغ فيها",ok:price<=r.tech+0.5&&price<=Math.max(r.offer,r.last*CAP)+0.5,n:price>r.tech+0.5?"أعلى من السعر الفني":price>Math.max(r.offer,r.last*CAP)+0.5?"فوق سقف 20%":"لا يتجاوز الفني ولا السقف"},
+  {t:"لا يهبط عن المستوى الفني",ok:price>=r.tech-0.5||withDed||(r.g!=="raise"&&r.g!=="deduct"&&r.offer>=r.tech-0.5),n:price>=r.tech-0.5?"يغطي الكلفة":withDed?"يغطي الكلفة مع التحمّل":"أقل من الكلفة"},
+  {t:"مبني على أسس اكتوارية",ok:true,n:"الكلفة من السعر الفني"},
+  {t:"بيانات وتجارب موثوقة",ok:true,n:`مختبر على ${META.n.toLocaleString("en")} عميل`},
+  {t:"لا يعتمد على أسعار المنافسين",ok:true,n:"السوق مرجع فقط"},
+  {t:"أسس قابلة للتقديم للهيئة",ok:true,n:"موثق في التقرير"}];
+}
+const stdOk=(r,p)=>standards(r,p).filter(s=>s.ok).length;
+
+/* ---------- figures ---------- */
+function figs(){
+ const c=g=>ALL.filter(r=>r.g===g).length,act=ALL.filter(r=>r.g!=="keep");
+ const a=ALL.reduce((s,r)=>s+(r.now||0),0),b=ALL.reduce((s,r)=>s+(r.after??r.now??0),0);
+ const done=act.filter(r=>status.has(r.id)).length;
+ $("figs").innerHTML=`
+ <div class="fig"><div class="k">عملاء يجددون هذه الدورة</div><div class="v">${num(ALL.length)}</div></div>
+ <div class="fig"><div class="k">سعرهم أقل من كلفتهم</div><div class="v">${num(c("raise")+c("deduct"))} <small>${pct((c("raise")+c("deduct"))/ALL.length)}</small></div></div>
+ <div class="fig"><div class="k">رابحون معرّضون للمغادرة</div><div class="v">${num(c("protect"))} <small>${pct(c("protect")/ALL.length)}</small></div></div>
+ <div class="fig"><div class="k">الربح المتوقع: الآن ← بعد القرارات</div><div class="v">${SRC==="sample"?`<bdi>${(a/1e6).toFixed(2)}</bdi> ← <span class="pos"><bdi>${(b/1e6).toFixed(2)}</bdi></span> <small>مليون ريال</small>`:`<small>يحتاج نموذج المغادرة</small>`}</div></div>
+ <div class="fig"><div class="k">القرارات المعتمدة</div><div class="v">${num(done)} <small>من ${num(act.length)}</small></div><div class="bar"><b style="width:${act.length?done/act.length*100:0}%"></b></div></div>`;
+ $("src").textContent=SRC==="sample"?"بيانات حقيقية (eudirectlapse) محوّلة إلى الريال: 1 يورو = 4.33":"بيانات مستوردة من ملف CSV";
+ $("logn").textContent=LOG.length?`(${LOG.length})`:"";
+}
+
+/* ---------- register ---------- */
+function filtered(){
+ const q=st.q.trim().toLowerCase();
+ let v=ALL.filter(r=>(st.dec==="all"||r.g===st.dec)&&(!q||r.key.includes(q))&&(st.pmin==null||(r.p??0)>=st.pmin)&&(st.amin==null||r.age>=st.amin)&&(st.amax==null||r.age<=st.amax));
+ const k=st.sort;
+ v.sort(k==="p"?(a,b)=>(b.p??0)-(a.p??0):k==="marg"?(a,b)=>a.marg-b.marg:k==="id"?(a,b)=>a.id.localeCompare(b.id):(a,b)=>b.stake-a.stake||a.marg-b.marg);
+ return v}
+function seg(){const n=g=>ALL.filter(r=>r.g===g).length;
+ $("seg").innerHTML=[["all","الكل",null,ALL.length],...ORDER.map(g=>[g,DEC[g].t,DEC[g].c,n(g)])].map(([k,t,c,m])=>`<button class="${st.dec===k?"on":""}" data-d="${k}">${c?`<span class="d"><i style="background:${c}"></i></span>`:""}${t} <em>${num(m)}</em></button>`).join("");
+ $("seg").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{st.dec=b.dataset.d;st.page=0;draw()})}
+function activeTags(){const t=[];
+ if(st.pmin!=null)t.push(["pmin",`احتمال المغادرة ≥ ${Math.round(st.pmin*100)}%`]);
+ if(st.amin!=null)t.push(["amin",`العمر ≥ ${st.amin}`]);if(st.amax!=null)t.push(["amax",`العمر ≤ ${st.amax}`]);
+ $("active").innerHTML=t.map(([k,s])=>`<button class="tag" data-k="${k}">${s} ✕</button>`).join("");
+ $("active").hidden=!t.length;
+ $("active").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{st[b.dataset.k]=null;st.page=0;draw()})}
+function stCell(r){const s=status.get(r.id);if(r.g==="keep"&&!s)return `<span class="st">لا إجراء</span>`;
+ return s==="a"?`<span class="st a">معتمد</span>`:s==="x"?`<span class="st x">مرفوض</span>`:s==="m"?`<span class="st m">معدّل</span>`:`<span class="st">بانتظار</span>`}
+function table(v){
+ const pages=Math.max(1,Math.ceil(v.length/PER));st.page=Math.min(st.page,pages-1);
+ const rows=v.slice(st.page*PER,st.page*PER+PER);
+ if(!sel||!v.some(r=>r.id===sel))sel=rows[0]?.id||sel||ALL[0].id;
+ $("count").textContent=`${v.length.toLocaleString("en")} نتيجة`;
+ $("tb").innerHTML=rows.length?rows.map(r=>{const p=final.get(r.id)??r.nw,ch=p-r.offer>2;
+  return `<tr class="r${r.id===sel?" sel":""}" data-id="${esc(r.id)}">
+  <td class="idc"><b>${esc(r.id)}</b><span>${r.age} سنة · سيارة ${r.veh_age} س · ${esc(r.region)}</span></td>
+  <td><span class="d"><i style="background:${DEC[r.g].c}"></i>${DEC[r.g].s}</span></td>
+  <td class="num hide-s">${num(r.offer)}</td>
+  <td class="num">${ch?`<b>${num(p)}</b><span class="up"><bdi dir="ltr">+${pct0(p/r.offer-1)}</bdi></span>`:""}${r.g==="deduct"&&!ch?`<span class="up" style="color:var(--deduct)">تحمّل فقط</span>`:ch?"":`<span style="color:var(--ink3)">—</span>`}</td>
+  <td class="num hide-s hide-m ${r.marg<-0.005?"neg":""}"><bdi dir="ltr">${r.marg>0?"+":""}${(r.marg*100).toFixed(1)}%</bdi></td>
+  <td class="num hide-s">${r.p!=null?pct(r.p):"—"}</td>
+  <td class="hide-s">${stCell(r)}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty">لا نتائج. غيّر البحث أو التصفية.</td></tr>`;
+ $("tb").querySelectorAll("tr.r").forEach(tr=>tr.onclick=()=>{sel=tr.dataset.id;draw(false)});
+ const P=st.page,b=[];const add=i=>b.push(`<button class="pb${i===P?" on":""}" data-p="${i}">${(i+1).toLocaleString("en")}</button>`);
+ const set=new Set([0,pages-1,P-1,P,P+1].filter(i=>i>=0&&i<pages));let last=-1;
+ [...set].sort((a,c)=>a-c).forEach(i=>{if(last>=0&&i-last>1)b.push(`<span>…</span>`);add(i);last=i});
+ $("pg").innerHTML=`<button class="pb" data-p="${P-1}" ${P===0?"disabled":""} aria-label="السابق">‹</button>${b.join("")}<button class="pb" data-p="${P+1}" ${P>=pages-1?"disabled":""} aria-label="التالي">›</button><span class="sp" style="flex:1"></span><span>${v.length?`${(P*PER+1).toLocaleString("en")}–${Math.min(v.length,P*PER+PER).toLocaleString("en")} من ${v.length.toLocaleString("en")}`:""}</span><button class="btn" id="bulk" ${rows.some(r=>r.g!=="keep"&&!status.has(r.id))?"":"disabled"}>اعتمد الصفحة</button>`;
+ $("pg").querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{st.page=+x.dataset.p;draw()});
+ $("bulk").onclick=()=>{rows.filter(r=>r.g!=="keep"&&!status.has(r.id)).forEach(r=>approve(r,"a",null,"اعتماد جماعي للصفحة"));draw(false)};
+}
+
+/* ---------- customer file ---------- */
 function verdict(r){
- if(r.g==="raise")return `ارفع سعره ${pct(r.nw/r.offer-1)} من ${sar(r.offer)} إلى ${sar(r.nw)}، أي إلى كلفته بالضبط، لا أكثر.`;
- if(r.g==="deduct")return `كلفته أعلى من سعره بـ ${sar(r.tech-r.offer)}. ${r.nw>r.offer+2?`ارفع ${pct(r.nw/r.offer-1)} إلى ${sar(r.nw)} (السقف)`:"لا رفع إضافي (وصل السقف)"}، واعرض عليه تحمّلًا يغطي الباقي ${sar(r.rest)}، بدل رفع كبير قد يطرده.`;
- if(r.g==="protect")return `رابح (${sar(r.offer-r.tech)} فوق كلفته) لكن احتمال مغادرته ${pct(r.p)}. لا ترفع عليه، وتواصل معه قبل التجديد.`;
- return r.atTech?"سعره يساوي كلفته تقريبًا. لا يحتاج أي تغيير.":"رابح ومستقر. لا تغيير.";
+ if(r.g==="raise")return `سعره أقل من كلفته بـ ${sar(r.tech-r.offer)}. ارفعه ${pct(r.nw/r.offer-1)} إلى كلفته بالضبط، لا أكثر.`;
+ if(r.g==="deduct")return `كلفته أعلى من سعره بـ ${sar(r.tech-r.offer)}، والرفع الكامل يتجاوز سقف 20%. ${r.nw>r.offer+2?`ارفعه إلى ${sar(r.nw)}`:"لا رفع إضافي"}، واعرض تحمّلًا يغطي ${sar(r.rest)}.`;
+ if(r.g==="protect")return `رابح بـ ${sar(r.offer-r.tech)} فوق كلفته، لكن احتمال مغادرته ${pct(r.p)}. لا ترفع عليه، وتواصل معه قبل التجديد.`;
+ return Math.abs(r.marg)<0.005?"سعره عند كلفته. لا يحتاج تغييرًا.":"رابح ومستقر. لا تغيير.";
 }
+function ladder(r,price){
+ const same=Math.abs(r.last-r.offer)/r.offer<0.01,ch=price-r.offer>2;
+ const pts=[...(same?[]:[{k:"السنة الماضية",v:r.last,c:"dot",bg:"var(--soft2)",bd:"var(--ink3)",u:1}]),{k:same?"المعروض = الماضي":"المعروض",v:r.offer,c:"dot",bg:"var(--ink)",u:1},{k:"السوق",v:r.market,c:"mkt",u:1},{k:"الكلفة",v:r.tech,c:"cost",col:"var(--bad)"},...(ch?[{k:"المقترح",v:price,c:"dot",bg:"var(--brand)",col:"var(--brand)"}]:[])];
+ const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.15+hi*.03,a=lo-pad,b=hi+pad,x=v=>(v-a)/(b-a)*100,cx=X=>Math.max(9,Math.min(91,X));
+ const lane=(arr,A,B)=>{let l=-99,f=false;return arr.sort((p,q)=>p.v-q.v).map(p=>{const X=x(p.v);f=X-l<24?!f:false;l=X;return {...p,ln:f?B:A}})};
+ const L=[...lane(pts.filter(p=>p.u),"u1","u2"),...lane(pts.filter(p=>!p.u),"d1","d1")];
+ const dn=L.filter(p=>p.ln==="d1");if(dn.length===2&&x(dn[1].v)-x(dn[0].v)<26){dn[0].sh=-8;dn[1].sh=8}
+ return `<div class="ladder" role="img" aria-label="موقع السعر من الكلفة"><div class="axis"><span class="lo" style="width:${x(r.tech)}%"></span><span class="hi"></span></div>
+ ${ch?`<span class="arw" style="left:${x(r.offer)}%;width:${x(price)-x(r.offer)}%"></span>`:""}
+ ${pts.map(p=>`<span class="mk ${p.c}" style="left:${x(p.v)}%;${p.bg?`background:${p.bg};`:""}${p.bd?`box-shadow:0 0 0 1.5px ${p.bd};`:""}"></span>`).join("")}
+ ${L.map(p=>`<span class="lab ${p.ln}" style="left:${cx(x(p.v)+(p.sh||0))}%;${p.col?`color:${p.col}`:""}">${p.k}<b style="${p.col?`color:${p.col}`:""}">${num(p.v)}</b></span>`).join("")}</div>
+ <div class="zone"><span>ربح</span><span>خسارة: السعر أقل من الكلفة</span></div>`;
+}
+let draft=null;
+function fileView(){
+ const r=ALL.find(x=>x.id===sel);if(!r){$("file-v").innerHTML=`<div class="empty">اختر عميلًا من القائمة.</div>`;return}
+ const s=status.get(r.id),price=draft?.id===r.id?draft.v:(final.get(r.id)??r.nw),S=standards(r,price),okn=S.filter(x=>x.ok).length;
+ $("fmeta").textContent=r.id;
+ $("file-v").innerHTML=`<div class="fh"><div><h3>${r.age} سنة · سيارة عمرها ${r.veh_age} ${r.veh_age>10?"سنة":"سنوات"}</h3><div class="sub">${esc(r.id)} · ${esc(r.region)} · محرك ${esc(r.power)} · ${PAY[r.pay]||esc(r.pay)}</div></div>${stCell(r)}</div>
+ <div class="decbox"><i style="background:${DEC[r.g].c}"></i><b>${DEC[r.g].t}</b><p>${verdict(r)}</p></div>
+ <div class="lbl"><span>السعر مقابل الكلفة (ريال)</span></div>${ladder(r,price)}
+ <div class="lbl"><span>معايير هيئة التأمين لتسعير المركبات</span><b style="color:${okn===6?"var(--ok)":"var(--bad)"}">${okn} من 6</b></div>
+ <div class="std">${S.map((x,i)=>`<div class="row"><span class="c ${x.ok?"ok":"no"}">${x.ok?"✓":"!"}</span><span>${i+1}. ${x.t}</span><span>${x.n}</span></div>`).join("")}</div>
+ <div class="facts"><div><div class="k">المغادرة</div><div class="v">${r.p!=null?pct(r.p):"—"}</div></div><div><div class="k">معنا منذ</div><div class="v">${r.tenure===0?"جديد":r.tenure+" س"}</div></div><div><div class="k">وثائقه</div><div class="v">${r.contracts}</div></div><div><div class="k">ربحه المتوقع</div><div class="v ${(r.now??0)<0?"neg":""}">${r.now!=null?`<bdi dir="ltr">${r.now<-0.5?"−":""}${N(r.now)}</bdi>`:"—"}</div></div></div>
+ ${SRC==="sample"?`<p class="truth">تحقّق من الواقع: هذا العميل ${r.left?"غادر فعلًا":"جدّد فعلًا"} في البيانات الحقيقية.</p>`:""}`;
+ $("file-a").innerHTML=r.g==="keep"?`<div class="truth" style="margin:0">لا يحتاج اعتمادًا: يُجدَّد بسعره الحالي.</div>`:`<div class="mod" id="modbox" ${draft?.id===r.id?"":"hidden"}><span>السعر النهائي</span><input id="modv" inputmode="numeric" value="${Math.round(price)}" aria-label="السعر النهائي بالريال"><span>ريال</span><button class="btn pri" id="mod-save">حفظ</button><button class="btn" id="mod-x">إلغاء</button></div><div class="acts"><button class="btn pri" id="a-ok">${s==="a"?"معتمد · تراجع":"اعتمد القرار"}</button><button class="btn" id="a-mod">عدّل السعر</button><button class="btn" id="a-no">ارفض</button></div>`;
+ if(r.g==="keep")return;
+ $("a-ok").onclick=()=>{s==="a"?unapprove(r):approve(r,"a",null,"اعتماد قرار بوصلة");draw(false)};
+ $("a-no").onclick=()=>{approve(r,"x",null,"رفض المستخدم");draw(false)};
+ $("a-mod").onclick=()=>{draft={id:r.id,v:price};fileView();$("modv").focus()};
+ const mv=$("modv");if(mv){mv.oninput=()=>{const v=parseFloat(mv.value.replace(/[^\d.]/g,""));if(v>0){draft={id:r.id,v};const keep=mv.selectionStart;fileView();const n=$("modv");n.focus();n.setSelectionRange(keep,keep)}};
+  $("mod-x").onclick=()=>{draft=null;fileView()};
+  $("mod-save").onclick=()=>{const v=draft?.v??price,ok=stdOk(r,v);if(ok<6){toast(`السعر ${N(v)} لا يحقق ${6-ok} من معايير الهيئة. عدّله أو ارفض القرار.`);return}final.set(r.id,v);approve(r,"m",v,"تعديل السعر يدويًا");draft=null;draw(false)}}
+}
+function approve(r,k,v,why){status.set(r.id,k);const p=v??final.get(r.id)??r.nw;
+ LOG.unshift({t:new Date(),id:r.id,k,g:DEC[r.g].t,price:k==="x"?r.offer:p,std:k==="x"?stdOk(r,r.offer):stdOk(r,p),why})}
+function unapprove(r){status.delete(r.id);final.delete(r.id);LOG.unshift({t:new Date(),id:r.id,k:"u",g:DEC[r.g].t,price:r.nw,std:stdOk(r),why:"تراجع عن الاعتماد"})}
 
-/* churn drivers: plain Arabic for each model input and its value */
-const GAR={"street":"الشارع","private garage":"كراج خاص","underground garage":"كراج تحت الأرض","parking deck":"موقف متعدد الطوابق","carport":"مظلة","private estate":"داخل ملكية خاصة","other":"مكان آخر","unknown":"غير معروف"};
-const DRV={"same":"هو السائق الوحيد","only partner":"يقودها شريكه أيضًا","young drivers":"يقودها سائقون شباب","all drivers > 24":"كل السائقين فوق 24","commercial":"سائقون تجاريون","learner 17":"يقودها متعلّم 17 سنة","unknown":"السائقون غير معروفين"};
-function feat(n,v){
- switch(n){
-  case"polholder_BMCevol":return v==="down"?"سجل حوادثه تحسّن هذه السنة":v==="up"?"سجل حوادثه ساء هذه السنة":"سجل حوادثه ثابت";
-  case"prem_freqperyear":return `يدفع ${PAY[v]||v}`;
-  case"vehicl_region":return `منطقة سكنه (${v})`;
-  case"policy_age":return `معنا منذ ${years(+v)}`;
-  case"polholder_age":return `عمره ${v} سنة`;
-  case"vehicl_garage":return `يركن سيارته في ${GAR[v]||v}`;
-  case"vehicl_age":return `عمر سيارته ${v} ${+v>10?"سنة":"سنوات"}`;
-  case"polholder_diffdriver":return DRV[v]||v;
-  case"mkt":return v>0?`أغلى من السوق بـ ${pct0(v)}`:`أرخص من السوق بـ ${pct0(-v)}`;
-  case"chg":return Math.abs(v)<0.005?"سعره لم يتغير عن السنة الماضية":v>0?`سعره ارتفع ${pct0(v)} عن السنة الماضية`:`سعره انخفض ${pct0(-v)} عن السنة الماضية`;
-  case"vehicl_agepurchase":return `اشترى السيارة وعمرها ${v} ${+v>10?"سنة":"سنوات"}`;
-  case"policy_nbcontract":return `عنده ${v} وثيقة معنا`;
-  case"vehicl_powerkw":return `قوة المحرك ${v}`;
-  case"policy_caruse":return v==="commercial"?"يستخدم السيارة تجاريًا":"استخدام خاص";
-  case"polholder_job":return v==="medical"?"يعمل في القطاع الطبي":"وظيفته عادية";
- }return n}
+/* ---------- assistant ---------- */
 const sig=x=>1/(1+Math.exp(-x)),logit=p=>Math.log(p/(1-p));
-function drivers(r){return r.why.map(([n,c,v])=>({t:feat(n,v),d:r.p-sig(logit(r.p)-c)}))}
+const GAR={"street":"الشارع","private garage":"كراج خاص","underground garage":"كراج تحت الأرض","parking deck":"موقف متعدد الطوابق","carport":"مظلة","private estate":"ملكية خاصة","other":"مكان آخر","unknown":"غير معروف"};
+const DRV={"same":"هو السائق الوحيد","only partner":"يقودها شريكه أيضًا","young drivers":"يقودها سائقون شباب","all drivers > 24":"كل السائقين فوق 24","commercial":"سائقون تجاريون","learner 17":"يقودها متعلّم 17 سنة","unknown":"السائقون غير معروفين"};
+function feat(n,v){switch(n){
+ case"polholder_BMCevol":return v==="down"?"سجل حوادثه تحسّن":v==="up"?"سجل حوادثه ساء":"سجل حوادثه ثابت";
+ case"prem_freqperyear":return `يدفع ${PAY[v]||v}`;case"vehicl_region":return `منطقته ${v}`;
+ case"policy_age":return +v===0?"عميل جديد":`معنا منذ ${v} س`;case"polholder_age":return `عمره ${v}`;
+ case"vehicl_garage":return `يركن في ${GAR[v]||v}`;case"vehicl_age":return `عمر سيارته ${v}`;
+ case"polholder_diffdriver":return DRV[v]||v;case"mkt":return v>0?`أغلى من السوق ${pct0(v)}`:`أرخص من السوق ${pct0(-v)}`;
+ case"chg":return Math.abs(v)<.005?"سعره لم يتغير":v>0?`سعره ارتفع ${pct0(v)}`:`سعره انخفض ${pct0(-v)}`;
+ case"vehicl_agepurchase":return `اشتراها وعمرها ${v}`;case"policy_nbcontract":return `عنده ${v} وثيقة`;
+ case"vehicl_powerkw":return `محرك ${v}`;case"policy_caruse":return v==="commercial"?"استخدام تجاري":"استخدام خاص";
+ case"polholder_job":return v==="medical"?"قطاع طبي":"وظيفة عادية"}return n}
+const cur=()=>ALL.find(x=>x.id===sel);
+const A={
+ explain(){const r=cur();if(!r)return "اختر عميلًا أولًا.";const o=[verdict(r)];
+  if(r.p!=null)o.push(r.p>=META.risk_cut?`احتمال مغادرته ${pct(r.p)}، ضمن أعلى 20% من العملاء.`:`احتمال مغادرته ${pct(r.p)}، والمتوسط ${pct(META.base_p)}.`);
+  o.push(`القرار يحقق ${stdOk(r)} من 6 من معايير هيئة التأمين.`);return `<b>${esc(r.id)}</b><ul>${o.map(x=>`<li>${x}</li>`).join("")}</ul>`},
+ churn(){const r=cur();if(!r?.why)return "عوامل المغادرة متاحة لعملاء العيّنة فقط، لأنها تحتاج نموذج المغادرة.";
+  const d=r.why.map(([n,c,v])=>({t:feat(n,v),d:r.p-sig(logit(r.p)-c)})),mx=Math.max(...d.map(x=>Math.abs(x.d)),.01);
+  return `احتمال مغادرة <b>${esc(r.id)}</b> ${pct(r.p)}. أكثر 4 عوامل أثّرت في توقّع النموذج:<div style="margin-top:6px">${d.map(x=>`<div class="drv"><span>${x.t}</span><span class="tr"><span class="l">${x.d<0?`<b style="width:${Math.abs(x.d)/mx*100}%"></b>`:""}</span><span class="r">${x.d>0?`<b style="width:${x.d/mx*100}%"></b>`:""}</span></span><span class="n" style="color:${x.d>0?"var(--bad)":"var(--ok)"}"><bdi dir="ltr">${x.d>0?"+":"−"}${Math.abs(x.d*100).toFixed(1)}</bdi></span></div>`).join("")}</div><div style="font-size:12px;color:var(--ink3)">بالنقاط المئوية. الأحمر يرفع احتمال المغادرة.</div>`},
+ impact(){const r=cur();if(!r)return "اختر عميلًا أولًا.";
+  if(r.g==="raise"||r.g==="deduct")return r.p_new!=null?`لو صار سعره ${sar(r.nw)}${r.g==="deduct"?" مع التحمّل":""}، يتوقع النموذج أن يرتفع احتمال مغادرته من ${pct(r.p)} إلى ${pct(r.p_new)}. الربح المتوقع منه من ${sar(r.now)} إلى ${sar(r.after)}: حتى لو غادر، توقفت الخسارة عليه.`:`لو صار سعره ${sar(r.nw)} يغطي كلفته.`;
+  if(r.g==="protect")return `بلا رفع يبقى احتمال مغادرته ${pct(r.p)}. لو جدّد، تحتفظ الشركة بربح ${sar(r.offer-r.tech)} في السنة.`;
+  return "لا تغيير، والربح المتوقع منه كما هو."},
+ letter(){const r=cur();if(!r)return "اختر عميلًا أولًا.";const S=v=>`${N(v)} ريال`;let t;
+  if(r.g==="raise")t=`عميلنا العزيز،\nاقترب موعد تجديد وثيقة سيارتك. سيكون القسط الجديد ${S(r.nw)} بدل ${S(r.offer)}، وهو يعكس الكلفة الفعلية لتغطية سيارتك دون أي هامش إضافي.\nيسعدنا الرد على أي سؤال.`;
+  else if(r.g==="deduct")t=`عميلنا العزيز،\nعند تجديد وثيقة سيارتك نقدّم لك خيارين:\n1) القسط ${S(r.nw)} مع مبلغ تحمّل عند الحادث.\n2) القسط ${S(r.tech)} دون تحمّل إضافي.\nاختر ما يناسبك.`;
+  else if(r.g==="protect")t=`عميلنا العزيز،\nنقدّر وجودك معنا. يسعدنا تأكيد تجديد وثيقة سيارتك بنفس السعر ${S(r.offer)} دون أي زيادة.\nفريقنا جاهز لأي طلب قبل التجديد.`;
+  else t=`عميلنا العزيز،\nنذكّرك بموعد تجديد وثيقة سيارتك. القسط ${S(r.offer)} دون تغيير.`;
+  return `مسودة رسالة لـ<b>${esc(r.id)}</b>، تُرسل بعد الاعتماد:<div class="letter">${esc(t)}</div>`},
+ summary(){const c=g=>ALL.filter(r=>r.g===g),u=[...c("raise"),...c("deduct")],loss=u.reduce((s,r)=>s+r.tech-r.offer,0),pr=c("protect"),risk=pr.reduce((s,r)=>s+r.stake,0);
+  return `ملخص الدورة (${num(ALL.length)} عميل):<ul><li><b>${num(u.length)}</b> سعرهم أقل من كلفتهم، والفجوة الإجمالية ${sar(loss)} في السنة.</li><li><b>${num(pr.length)}</b> رابحون معرّضون للمغادرة، وربح متوقع معرّض للضياع ${sar(risk)}.</li><li><b>${num(c("keep").length)}</b> بلا تغيير.</li></ul>`},
+ std(){const r=cur();if(!r)return "اختر عميلًا أولًا.";const S=standards(r,final.get(r.id)??r.nw);
+  return `فحص قرار <b>${esc(r.id)}</b> مقابل معايير هيئة التأمين:<ul>${S.map((s,i)=>`<li>${s.ok?"✓":"✗"} ${i+1}. ${s.t}: ${s.n}</li>`).join("")}</ul>`}
+};
+const toEn=s=>s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+function intent(raw){const q=toEn(raw).trim(),n=(q.match(/\d+(\.\d+)?/g)||[]).map(Number);
+ const idm=q.match(/c-?\d{4,6}/i);
+ if(idm){const id="C-"+idm[0].replace(/\D/g,"");const r=ALL.find(x=>x.id===id);if(!r)return `ما لقيت العميل ${esc(id)}.`;sel=id;if(!filtered().some(x=>x.id===id)){Object.assign(st,{dec:"all",q:"",pmin:null,amin:null,amax:null});$("q").value=""}st.page=Math.floor(filtered().findIndex(x=>x.id===id)/PER);draw(false);return `فتحت ملف ${esc(id)}. ${verdict(r)}`}
+ if(/امسح|الغ|ألغ|كل العملاء|reset/.test(q)){Object.assign(st,{dec:"all",q:"",pmin:null,amin:null,amax:null,page:0});$("q").value="";draw();return "مسحت كل التصفيات."}
+ if(/رسال|ايميل|إيميل|اكتب/.test(q))return A.letter();
+ if(/معيار|معايير|الهيئة|امتثال|التزام/.test(q))return A.std();
+ if(/ملخص|المحفظة|الدورة|كم عميل|إجمالي|اجمالي/.test(q))return A.summary();
+ if(/مغادر|يغادر|يترك/.test(q)&&n.length){st.pmin=Math.min(n[0],99)/100;st.page=0;st.sort="p";$("sort").value="p";draw();return `صفّيت القائمة: احتمال المغادرة ${Math.round(st.pmin*100)}% أو أكثر. النتيجة ${num(filtered().length)} عميل، مرتبة من الأعلى.`}
+ if(/عمر|سن/.test(q)&&n.length){if(/تحت|أقل|اقل|دون/.test(q))st.amax=n[0];else if(/فوق|أكثر|اكثر|أكبر/.test(q))st.amin=n[0];else if(n.length>1){st.amin=n[0];st.amax=n[1]}else{st.amin=n[0];st.amax=n[0]}st.page=0;draw();return `صفّيت حسب العمر. النتيجة ${num(filtered().length)} عميل.`}
+ if(/reg\s*\d+|منطق/i.test(q)){const m=q.match(/reg\s*(\d+)/i);if(m){st.q="reg"+m[1];$("q").value="Reg"+m[1];st.page=0;draw();return `صفّيت على المنطقة Reg${m[1]}: ${num(filtered().length)} عميل.`}}
+ if(/لو|أثر|اثر|بصير|يصير|محاكاة/.test(q))return A.impact();
+ if(/ليش ممكن|عوامل|يغادر\?|ليش يغادر|سبب المغادرة/.test(q))return A.churn();
+ const dm=[["deduct",/تحمل|تحمّل/],["raise",/ارفع|رفع|تحت الكلفة|أقل من الكلفة|خسران|خاسر/],["protect",/احم|حماية|معرض/],["keep",/أبق|ابق|بدون تغيير/]].find(([,re])=>re.test(q));
+ if(dm&&/اعرض|ورجي|فرجي|صف|مين|من هم|قائمة/.test(q)){st.dec=dm[0];st.page=0;draw();return `عرضت «${DEC[dm[0]].t}»: ${num(filtered().length)} عميل، مرتبين حسب الأثر المالي.`}
+ if(/ليش|لماذا|اشرح|السبب|القرار/.test(q))return A.explain();
+ return `ما فهمت الطلب تمامًا. جرّب:<ul><li>اعرض اللي مغادرتهم فوق 30%</li><li>اعرض العملاء تحت الكلفة</li><li>اشرح القرار · شو بصير لو طبقناه</li><li>افتح C-17079 · ملخص الدورة</li></ul>`}
+const MS=[];let busy=false;
+function say(u,html){if(u)MS.push({u:1,h:esc(u)});busy=true;drawMsgs();setTimeout(()=>{busy=false;MS.push({h:typeof html==="function"?html():html});drawMsgs()},420)}
+function drawMsgs(){$("msgs").innerHTML=MS.map(m=>`<div class="m ${m.u?"u":"b"}">${m.h}</div>`).join("")+(busy?`<div class="m b"><span class="typing"><i></i><i></i><i></i></span></div>`:"");$("msgs").scrollTop=$("msgs").scrollHeight}
+const SUG=[["اشرح القرار",()=>A.explain()],["ليش ممكن يغادر؟",()=>A.churn()],["شو بصير لو طبقناه؟",()=>A.impact()],["اكتب رسالة للعميل",()=>A.letter()],["اعرض اللي مغادرتهم فوق 30%",null],["ملخص الدورة",()=>A.summary()]];
+$("sug").innerHTML=SUG.map(([t],i)=>`<button data-s="${i}">${t}</button>`).join("");
+$("sug").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const [t,f]=SUG[+b.dataset.s];say(t,f||(()=>intent(t)))});
+$("ask").onsubmit=e=>{e.preventDefault();const v=$("askq").value.trim();if(!v)return;$("askq").value="";say(v,()=>intent(v))};
 
-/* assistant answers, built from the model outputs for this customer */
-const Q={
- why:"ليش هذا القرار؟",
- leave:"ليش ممكن يغادر؟",
- what:"شو بصير لو طبّقنا القرار؟",
- msg:"اكتب رسالة للعميل"};
-function answer(k,r){
- if(k==="why"){const m=r.offer-r.tech,o=[];
-  o.push(m<-2?`سعره ${sar(r.offer)} وكلفته المتوقعة ${sar(r.tech)}، يعني كل تجديد بهذا السعر يخسّر الشركة ${sar(-m)}.`:m>2?`سعره ${sar(r.offer)} وكلفته ${sar(r.tech)}، فهو رابح بـ ${sar(m)}.`:`سعره يساوي كلفته تقريبًا.`);
-  o.push(r.p>=P.meta.risk_cut?`احتمال مغادرته ${pct(r.p)}، وهذا ضمن أعلى 20% من العملاء.`:`احتمال مغادرته ${pct(r.p)}، منخفض مقارنة بالمتوسط ${pct(P.meta.base_p)}.`);
-  if(r.g==="raise")o.push("لذلك: ارفع للسعر الفني فقط. لا أكثر، حتى يبقى السعر عادلًا (معيار الهيئة 1) ولا يقل عن المستوى الفني (معيار 2).");
-  if(r.g==="deduct")o.push(`الرفع المطلوب كبير، فوق سقف 20% عن سعر السنة الماضية. لذلك أقترح رفعًا للسقف، وتحمّلًا يغطي الباقي ${sar(r.rest)}.`);
-  if(r.g==="protect")o.push("رفع السعر عليه يزيد احتمال خسارته، وهو أصلًا رابح. الأفضل حمايته والتواصل معه قبل التجديد.");
-  if(r.g==="keep")o.push("لا يوجد سبب للتغيير.");
-  return `<ul>${o.map(x=>`<li>${x}</li>`).join("")}</ul>`}
- if(k==="leave"){const D=drivers(r),mx=Math.max(...D.map(d=>Math.abs(d.d)),0.01);
-  return `احتمال مغادرته ${pct(r.p)} (المتوسط ${pct(P.meta.base_p)}). أكثر 4 عوامل أثّرت على توقّع النموذج:
-  <div style="margin-top:6px">${D.map(d=>`<div class="drv"><span>${d.t}</span><span class="tr"><span class="l">${d.d<0?`<b style="width:${Math.abs(d.d)/mx*100}%"></b>`:""}</span><span class="r">${d.d>0?`<b style="width:${d.d/mx*100}%"></b>`:""}</span></span><span class="n" style="color:${d.d>0?"var(--deduct)":"var(--keep)"}"><bdi dir="ltr">${d.d>0?"+":"−"}${Math.abs(d.d*100).toFixed(1)}</bdi></span></div>`).join("")}</div>
-  <div style="font-size:12px;color:var(--ink2);margin-top:4px">الأحمر يزيد احتمال المغادرة، والأخضر يقلّله (بالنقاط المئوية).</div>`}
- if(k==="what"){
-  if(r.g==="raise"||r.g==="deduct")return `لو صار سعره ${sar(r.nw)}${r.g==="deduct"?" مع التحمّل":""}، النموذج يتوقع أن يرتفع احتمال مغادرته من ${pct(r.p)} إلى ${pct(r.p_new)}.<br>الربح المتوقع منه: من ${sar(r.now)} إلى ${sar(r.after)}. يعني حتى لو غادر، الشركة توقفت عن الخسارة عليه.`;
-  if(r.g==="protect")return `بدون رفع، يبقى احتمال مغادرته ${pct(r.p)} والربح المتوقع منه ${sar(r.now)}. لو تواصلنا معه وجدّد، تحتفظ الشركة بربح ${sar(r.offer-r.tech)} في السنة. خسارته تعني خسارة هذا الربح، وكسب عميل جديد مكانه مكلف.`;
-  return `لا تغيير: الربح المتوقع منه يبقى ${sar(r.now)}.`}
- if(k==="msg"){let t;
-  const S=v=>`${num(v)} ريال`;
-  if(r.g==="raise")t=`عميلنا العزيز،\nشكرًا لثقتك بنا. اقترب موعد تجديد وثيقة سيارتك، وسيكون القسط الجديد ${S(r.nw)} بدل ${S(r.offer)}.\nهذا التعديل يعكس الكلفة الفعلية لتغطية سيارتك فقط، ولم يُضف عليه أي هامش إضافي.\nيسعدنا الرد على أي سؤال قبل التجديد.`;
-  else if(r.g==="deduct")t=`عميلنا العزيز،\nشكرًا لثقتك بنا. عند تجديد وثيقة سيارتك نقدّم لك خيارين:\n1) القسط ${S(r.nw)} مع مبلغ تحمّل في حال الحادث، وهو الخيار الأوفر لك.\n2) القسط ${S(r.tech)} بدون تحمّل إضافي.\nاختر ما يناسبك، ويسعدنا مساعدتك.`;
-  else if(r.g==="protect")t=`عميلنا العزيز،\nنقدّر وجودك معنا${r.tenure>0?` منذ ${years(r.tenure)}`:""}. يسعدنا تأكيد أن تجديد وثيقة سيارتك سيكون بنفس السعر ${S(r.offer)}، دون أي زيادة.\nإن كان لديك أي سؤال أو طلب قبل التجديد، فريقنا جاهز لخدمتك.`;
-  else t=`عميلنا العزيز،\nنذكّرك بموعد تجديد وثيقة سيارتك. القسط ${S(r.offer)}، بدون تغيير.\nشكرًا لثقتك بنا.`;
-  return `هذه مسودة يمكن إرسالها بعد اعتماد القرار:<div class="letter">${esc(t)}</div><button class="copy" data-copy="${esc(t)}">نسخ</button>`}
-}
-let chat={id:null,log:[],busy:false};
-function openChat(r){if(chat.id===r.id)return;chat={id:r.id,log:[{b:1,h:`حللت هذا العميل. قراري: <b>${DEC[r.g].t}</b>. اسألني عن السبب، أو عن الأثر، أو أكتب لك رسالة له.`},{u:1,h:Q.why},{b:1,h:answer("why",r)}],busy:false,asked:new Set(["why"])}}
-function ask(k){const r=R.find(x=>x.id===sel);if(chat.busy||!r)return;chat.asked.add(k);chat.log.push({u:1,h:Q[k]});chat.busy=true;drawChat();
- setTimeout(()=>{chat.log.push({b:1,h:answer(k,r)});chat.busy=false;drawChat(true)},650)}
-function drawChat(scroll){const el=$("msgs");if(!el)return;
- el.innerHTML=chat.log.map(m=>`<div class="m ${m.u?"me":"bot"}">${m.h}</div>`).join("")+(chat.busy?`<div class="m bot typing"><i></i><i></i><i></i></div>`:"");
- el.scrollTop=scroll||chat.busy?el.scrollHeight:0;
- $("qs").innerHTML=Object.entries(Q).map(([k,t])=>`<button class="q" data-q="${k}"${chat.busy||chat.asked.has(k)?" disabled":""}>${t}</button>`).join("");
- $("qs").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(b.dataset.q));
- el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="نُسخت ✓"}catch(e){b.textContent="انسخها يدويًا"}})}
+/* ---------- csv ---------- */
+function dl(name,rows){const csv="﻿"+rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(",")).join("\r\n");
+ try{const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast(`تم تجهيز ${name}`)}catch(e){toast("التحميل غير متاح في هذه المعاينة. افتح الصفحة من موقعها.")}}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$("b-exp").onclick=()=>{const v=filtered();dl(`busla-decisions-${stamp()}.csv`,[["customer_id","decision","current_price_sar","proposed_price_sar","technical_price_sar","margin_pct","churn_prob","status","ia_standards_met"],...v.map(r=>{const p=final.get(r.id)??r.nw,s=status.get(r.id);return [r.id,DEC[r.g].t,Math.round(r.offer),Math.round(p),Math.round(r.tech),(r.marg*100).toFixed(1),r.p??"",s==="a"?"معتمد":s==="x"?"مرفوض":s==="m"?"معدّل":r.g==="keep"?"لا إجراء":"بانتظار",stdOk(r,p)+"/6"]})])};
+$("b-ia").onclick=()=>{const v=ALL.filter(r=>r.g!=="keep"||status.has(r.id));const H=["customer_id","decision","current_price_sar","final_price_sar","technical_price_sar","market_price_sar","basis",...[1,2,3,4,5,6].map(i=>"std"+i),"status"];
+ dl(`busla-ia-pricing-basis-${stamp()}.csv`,[["# تقرير أسس التسعير: بوصلة · معايير هيئة التأمين لتسعير المركبات الستة"],["# القواعد: الرفع حتى السعر الفني فقط، بسقف 20% عن سعر السنة الماضية، والباقي بالتحمّل؛ لا جنس ولا رفع بسبب الولاء؛ القرار النهائي للاكتواري"],[`# النموذج: LightGBM للمغادرة، مختبر على ${META.n} عميل لم يرهم (AUC ${META.auc})`],H,...v.map(r=>{const p=final.get(r.id)??r.nw,S=standards(r,p),s=status.get(r.id);return [r.id,DEC[r.g].t,Math.round(r.offer),Math.round(p),Math.round(r.tech),Math.round(r.market),verdict(r).replace(/<[^>]+>/g,""),...S.map(x=>x.ok?"نعم":"لا"),s==="a"?"معتمد":s==="x"?"مرفوض":s==="m"?"معدّل":"بانتظار"]})])};
+$("b-imp").onclick=()=>{MS.push({h:`استيراد ملف CSV: الأعمدة المطلوبة <bdi dir="ltr">id, age, veh_age, last, offer, tech, market</bdi>، واختياري <bdi dir="ltr">p</bdi> (احتمال المغادرة من نموذجكم). المبالغ بالريال. <button class="act" id="tpl">تحميل القالب</button> <button class="act" id="pick">اختر الملف</button>${SRC!=="sample"?` <button class="act" id="back">رجوع لبيانات العيّنة</button>`:""}`});drawMsgs();
+ $("tpl").onclick=()=>dl("busla-import-template.csv",[["id","age","veh_age","last","offer","tech","market","p"],["C-1","34","8","2100","2150","2400","2300","0.12"],["C-2","51","3","1800","1850","1700","1950","0.31"]]);
+ $("pick").onclick=()=>$("file").click();const bk=$("back");if(bk)bk.onclick=()=>{ALL=fromSample();SRC="sample";status.clear();final.clear();sel=null;draw();say(null,"رجعت لبيانات العيّنة.")}};
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;const txt=(await f.text()).replace(/^﻿/,"");const lines=txt.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith("#"));
+ const H=lines[0].split(",").map(s=>s.trim().toLowerCase()),need=["id","age","veh_age","last","offer","tech","market"],miss=need.filter(c=>!H.includes(c));
+ if(miss.length){say(null,`الملف ينقصه الأعمدة: <bdi dir="ltr">${esc(miss.join(", "))}</bdi>.`);$("file").value="";return}
+ const out=[];let bad=0;for(const l of lines.slice(1)){const c=l.split(",");const g=k=>c[H.indexOf(k)]?.trim();const r={id:g("id"),age:+g("age"),veh_age:+g("veh_age"),last:+g("last"),offer:+g("offer"),tech:+g("tech"),market:+g("market"),p:H.includes("p")&&g("p")!==""?+g("p"):null,region:"—",power:"—",pay:"—",tenure:0,contracts:1};
+  if(!r.id||![r.age,r.last,r.offer,r.tech,r.market].every(Number.isFinite)||r.offer<=0||r.tech<=0){bad++;continue}Object.assign(r,decide(r));r.now=r.p!=null?(1-r.p)*(r.offer-r.tech):null;r.after=r.g==="raise"||r.g==="deduct"?0:r.now;out.push(finish(r))}
+ $("file").value="";if(!out.length){say(null,"ما لقيت صفوفًا صالحة في الملف.");return}
+ ALL=out;SRC="import";status.clear();final.clear();sel=null;Object.assign(st,{dec:"all",q:"",pmin:null,amin:null,amax:null,page:0});$("q").value="";draw();
+ say(null,`استوردت ${num(out.length)} عميل${bad?`، وتجاهلت ${bad} صفًا ناقصًا`:""}، وطبّقت قواعد بوصلة ومعايير الهيئة على كل واحد.`)};
 
-function hero(){
- const nu=cnt("raise")+cnt("deduct"),np=cnt("protect");
- $("kick").textContent=`${R.length} عميل يجددون هذا الشهر (عيّنة حقيقية)`;
- $("headline").innerHTML=`<em>${nu}</em> سعرهم أقل من كلفتهم، و<i>${np}</i> رابحون قد يغادرون.`;
- const a=R.reduce((s,r)=>s+r.now,0),b=R.reduce((s,r)=>s+r.after,0);
- $("m1").innerHTML=`${sar(a)} ← <span class="to">${sar(b)}</span>`;
- $("m2").innerHTML=`${ACT.length} قرارًا <small>و${cnt("keep")} بلا تغيير</small>`;
- $("legend").innerHTML=ORDER.map(g=>`<span><i style="background:${DEC[g].band}"></i>${DEC[g].t} ${cnt(g)}</span>`).join("");
-}
-function cells(){
- $("cells").innerHTML=R.map(r=>`<button class="cell${done.has(r.id)?" ok":""}${r.id===sel?" sel":""}" style="background:${DEC[r.g].band}" data-id="${r.id}" role="option" aria-selected="${r.id===sel}" title="${DEC[r.g].t} · ${who(r)}"></button>`).join("");
- $("cells").querySelectorAll(".cell").forEach(b=>b.onclick=()=>pick(b.dataset.id,true));
- const n=ACT.filter(r=>done.has(r.id)).length;
- $("progt").textContent=`اعتمدت ${n} من ${ACT.length}`;$("progb").style.width=(n/ACT.length*100)+"%";
-}
-const visible=()=>R.filter(r=>filt==="all"||r.g===filt);
-function filters(){
- const items=[["all","الكل",null,R.length],...ORDER.map(g=>[g,DEC[g].t,DEC[g].c,cnt(g)])];
- const vis=visible().filter(r=>r.g!=="keep"&&!done.has(r.id)).length;
- $("filters").innerHTML=items.map(([k,t,c,n])=>`<button class="chip${filt===k?" on":""}" data-f="${k}">${c?`<i style="background:${c}"></i>`:""}${t} <em>${n}</em></button>`).join("")+`<button class="bulk" id="bulk"${vis?"":" disabled"}>اعتمد الظاهر (${vis})</button>`;
- $("filters").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filt=b.dataset.f;const v=visible();if(v.length&&!v.some(r=>r.id===sel))sel=v[0].id;render()});
- $("bulk").onclick=()=>{visible().filter(r=>r.g!=="keep").forEach(r=>done.add(r.id));render()};
-}
-function mgbar(r){const w=Math.min(1,Math.abs(r.marg)/0.25)*100;
- return `<div class="mgc"><div class="mg"><span class="l">${r.marg<0?`<b style="width:${w}%"></b>`:""}</span><span class="r">${r.marg>0?`<b style="width:${w}%"></b>`:""}</span></div><div class="mgt">${Math.abs(r.marg)<0.005?"عند كلفته":r.marg<0?`أقل من كلفته ${pct(-r.marg)}`:`فوق كلفته ${pct(r.marg)}`}</div></div>`}
-function item(r){const ch=r.nw-r.offer>2;
- return `<div class="it${r.id===sel?" sel":""}" data-id="${r.id}">
-  <div class="who"><b>${who(r)}</b><span>${r.id} · ${r.tenure===0?"عميل جديد":"معنا منذ "+years(r.tenure)}</span></div>
-  <div class="price">${ch?`<span class="old">${sar(r.offer)}</span><span class="ar">←</span><b>${sar(r.nw)}</b><span class="up"><bdi dir="ltr">+${pct0(r.nw/r.offer-1)}</bdi></span>`:`<b>${sar(r.offer)}</b><span class="ar">بلا تغيير</span>`}${r.g==="deduct"?`<span class="up" style="color:var(--deduct)">+ تحمّل</span>`:""}</div>
-  ${mgbar(r)}
-  <div class="ap">${r.g==="keep"?`<span class="na">لا إجراء</span>`:`<button class="appr${done.has(r.id)?" done":""}" data-a="${r.id}">${done.has(r.id)?"معتمد ✓":"اعتمد"}</button>`}</div></div>`}
-function rows(){
- const v=visible();let h="";
- for(const g of ORDER){const xs=v.filter(r=>r.g===g);if(!xs.length)continue;
-  const money=g==="protect"?`ربح معرّض للضياع ${sar(xs.reduce((s,r)=>s+r.stake,0))}`:g==="keep"?"":`خسارة الشركة عليهم ${sar(xs.reduce((s,r)=>s+r.stake,0))}`;
-  h+=`<div class="gh"><i style="background:${DEC[g].c}"></i><b>${DEC[g].t}</b><span>${xs.length} · ${DEC[g].g}</span><span class="sum">${money}</span></div>`;
-  const lim=g==="keep"&&filt==="all"&&!showKeep&&!xs.some(r=>r.id===sel)?6:xs.length;
-  h+=xs.slice(0,lim).map(item).join("");
-  if(lim<xs.length)h+=`<button class="more" id="more">اعرض كل الـ${xs.length} (بلا تغيير)</button>`}
- $("rows").innerHTML=h;
- $("rows").querySelectorAll(".it").forEach(el=>el.onclick=e=>{if(e.target.closest("[data-a]"))return;pick(el.dataset.id)});
- $("rows").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>toggle(b.dataset.a));
- const mo=$("more");if(mo)mo.onclick=()=>{showKeep=true;rows()};
-}
-function ladder(r){
- const same=Math.abs(r.last-r.offer)/r.offer<0.01;
- const pts=[...(same?[]:[{k:"السنة الماضية",v:r.last,cls:"dot",col:"var(--raised)",bd:"var(--ink2)"}]),{k:same?"المعروض = السنة الماضية":"المعروض",v:r.offer,cls:"dot",col:"var(--ink)"},{k:"السوق",v:r.market,cls:"mkt"},{k:"الكلفة",v:r.tech,cls:"cost"}];
- if(r.nw-r.offer>2)pts.push({k:"المقترح",v:r.nw,cls:"dot",col:"var(--protect)"});
- const vals=pts.map(p=>p.v),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*0.14+hi*0.03,a=lo-pad,b=hi+pad,x=v=>(v-a)/(b-a)*100;
- const up=pts.filter(p=>p.k!=="الكلفة"&&p.k!=="المقترح").sort((p,q)=>p.v-q.v),dn=pts.filter(p=>p.k==="الكلفة"||p.k==="المقترح").sort((p,q)=>p.v-q.v);
- const lane=(arr,base,alt)=>{let last=-99,flip=false;return arr.map(p=>{const X=x(p.v);flip=X-last<24?!flip:false;last=X;return {...p,lc:flip?alt:base}})};
- const L=[...lane(up,"up","up2"),...lane(dn,"dn","dn")];
- const d=L.filter(p=>p.lc==="dn");if(d.length===2&&x(d[1].v)-x(d[0].v)<28){d[0].shift=-1;d[1].shift=1}
- const cx=X=>Math.max(9,Math.min(91,X));
- let html=`<div class="axis"><span class="loss" style="width:${x(r.tech)}%"></span><span class="gain"></span></div>`;
- if(r.nw-r.offer>2)html+=`<span class="arrow" style="left:${x(r.offer)}%;width:${x(r.nw)-x(r.offer)}%"></span>`;
- html+=pts.map(p=>`<span class="mk ${p.cls}" style="left:${x(p.v)}%;${p.col?`background:${p.col};`:""}${p.bd?`box-shadow:0 0 0 2px ${p.bd};`:""}"></span>`).join("");
- html+=L.map(p=>`<span class="lab ${p.lc}" style="left:${cx(x(p.v)+(p.shift||0)*8)}%${p.k==="الكلفة"?";color:var(--deduct)":p.k==="المقترح"?";color:var(--protect)":""}">${p.k}<b>${sar(p.v)}</b></span>`).join("");
- return `<div class="ladder" role="img" aria-label="موقع السعر مقابل الكلفة">${html}</div><div class="zone"><span style="color:var(--keep)">منطقة الربح</span><span style="color:var(--deduct)">منطقة الخسارة: السعر أقل من الكلفة</span></div>`;
-}
-function panel(){
- const r=R.find(x=>x.id===sel)||R[0],d=DEC[r.g],ok=done.has(r.id);
- openChat(r);
- $("panel").innerHTML=`<div class="ph"><div><h2>${who(r)}</h2><div class="id">${r.id} · محرك ${esc(r.power)} · يدفع ${PAY[r.pay]||esc(r.pay)}</div></div><span class="dec d-${r.g}">${d.t}</span></div>
- <div class="verdict v-${r.g}"><b>قرار بوصلة</b>${verdict(r)}</div>
- <div class="sec">أين سعره من كلفته</div>${ladder(r)}
- <div class="ai"><div class="ai-h"><span class="ai-av"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="#fff"/></svg></span><div><b>مساعد بوصلة</b><span>يشرح قرار النموذج لهذا العميل بلغة واضحة</span></div></div>
-  <div class="msgs" id="msgs"></div><div class="qs" id="qs"></div>
-  <div class="ai-f">الإجابات مبنية على مخرجات نموذج بوصلة لهذا العميل، وليست تخمينًا.</div></div>
- <div class="facts"><div class="fact"><div class="k">احتمال المغادرة</div><div class="v">${pct(r.p)}</div></div><div class="fact"><div class="k">معنا منذ</div><div class="v">${r.tenure===0?"جديد":years(r.tenure)}</div></div><div class="fact"><div class="k">عدد وثائقه</div><div class="v">${r.contracts}</div></div></div>
- ${r.g==="keep"?`<button class="go done" disabled>لا يحتاج اعتمادًا</button>`:`<button class="go${ok?" done":""}" id="go">${ok?"معتمد ✓ · اضغط للتراجع":"اعتمد القرار"}</button>`}
- <p class="truth">تحقّق من الواقع: هذا العميل ${r.left?"<b>غادر فعلًا</b> في البيانات الحقيقية.":"<b>جدّد فعلًا</b> في البيانات الحقيقية."}</p>
- <p class="kbd"><kbd>↑</kbd> <kbd>↓</kbd> للتنقل · <kbd>Enter</kbd> للاعتماد</p>`;
- const g=$("go");if(g)g.onclick=()=>toggle(r.id);
- drawChat();
-}
-function toggle(id){const r=R.find(x=>x.id===id);if(!r||r.g==="keep")return;done.has(id)?done.delete(id):done.add(id);render()}
-function pick(id,scroll){sel=id;const r=R.find(x=>x.id===id);if(filt!=="all"&&r.g!==filt)filt="all";render();
- const el=$("rows").querySelector(`[data-id="${id}"]`);if(el)el.scrollIntoView({block:"nearest"});
- if(scroll&&innerWidth<1100)$("panel").scrollIntoView({behavior:"smooth",block:"start"})}
-function render(){hero();cells();filters();rows();panel()}
-render();
-addEventListener("keydown",e=>{if($("ind").hidden||e.target.closest("input,textarea"))return;const v=visible(),i=v.findIndex(r=>r.id===sel);
- if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=v[Math.max(0,Math.min(v.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n){if(n.g==="keep")showKeep=true;pick(n.id)}}
- else if(e.key==="Enter"&&!e.target.closest("button")){e.preventDefault();toggle(sel)}});
-
-/* companies: illustrative only */
-const F=[{n:"شركة توصيل أ",bikes:120,km:140,night:35,young:48,brake:3.1,score:118,dec:"raise",dt:"ارفع + شروط سلامة",act:"رفع 15%، واشتراط تدريب سلامة وتنبيه سرعة للسائقين",after:104},
- {n:"شركة توصيل ب",bikes:45,km:95,night:12,young:22,brake:1.4,score:88,dec:"keep",dt:"أبقِها",act:"لا تغيير. منافس قد يعرض أقل: راقبها قبل التجديد",after:88},
- {n:"شركة توصيل ج",bikes:300,km:180,night:52,young:61,brake:4.6,score:137,dec:"deduct",dt:"ارفع + تحمّل",act:"رفع 20% (السقف)، وتحمّل أعلى لكل حادث، ومراجعة بعد 3 أشهر",after:109}];
-$("cos").innerHTML=F.map(f=>{const x=v=>(v-60)/(150-60)*100,row=(k,v,mx,u,hot)=>`<div class="frow"><span>${k}</span><span class="tr"><b class="${v>=hot?"hot":""}" style="width:${Math.min(100,v/mx*100)}%"></b></span><span class="n">${v}${u}</span></div>`;
- return `<article class="card co"><div class="ph"><div><h3>${f.n} <span style="font-weight:400;color:var(--ink2);font-size:13px">(مثال)</span></h3><div class="id">${f.bikes} دراجة · بلا تاريخ مطالبات</div></div><span class="dec d-${f.dec}">${f.dt}</span></div>
- <div><div class="sec" style="margin-top:0">الكلفة المتوقعة لكل 100 ريال قسط</div>
- <div class="gauge"><div class="t"><span style="width:${x(100)}%;background:color-mix(in srgb,var(--keep) 25%,transparent)"></span><span style="flex:1;background:color-mix(in srgb,var(--deduct) 22%,transparent)"></span></div>
- <span class="be" style="left:${x(100)}%"></span><span class="lab top" style="left:${x(100)}%;color:var(--ink2)">التعادل<b>100</b></span>
- <span class="mk dot" style="left:${x(f.score)}%;top:28px;background:${f.score>100?"var(--deduct)":"var(--keep)"}"></span>
- ${f.after!==f.score?`<span class="mk dot" style="left:${x(f.after)}%;top:28px;background:var(--protect)"></span><span class="lab" style="left:${x(f.after)}%;color:var(--protect)">بعد<b>${f.after}</b></span>`:""}
- <span class="lab" style="left:${x(f.score)}%;${f.after!==f.score&&Math.abs(x(f.after)-x(f.score))<20?"top:auto;bottom:38px;":""}color:${f.score>100?"var(--deduct)":"var(--keep)"}">الآن<b>${f.score}</b></span></div></div>
- <div style="display:grid;gap:8px">${row("كم يوميًا لكل دراجة",f.km,200,"",150)}${row("قيادة ليلية",f.night,100,"%",40)}${row("سائقون تحت 25",f.young,100,"%",50)}${row("فرملة قوية لكل 100 كم",f.brake,6,"",4)}</div>
- <div class="verdict v-${f.dec}" style="margin:0"><b>قرار بوصلة</b>${f.act}</div></article>`}).join("");
-
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));const c=b.dataset.tab==="co";$("ind").hidden=c;$("co").hidden=!c;$("hero-ind").hidden=c;$("hero-co").hidden=!c});
-$("theme").onclick=()=>{const h=document.documentElement,cur=h.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");h.dataset.theme=cur==="dark"?"light":"dark"};
+/* ---------- log, companies, chrome ---------- */
+function logView(){const K={a:"اعتماد",x:"رفض",m:"تعديل",u:"تراجع"};
+ $("logb").innerHTML=LOG.length?LOG.map(l=>`<tr><td>${l.t.toLocaleTimeString("ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</td><td><b>${esc(l.id)}</b></td><td>${K[l.k]}</td><td>${l.g}</td><td>${num(l.price)} ريال</td><td style="color:${l.std===6?"var(--ok)":"var(--bad)"}">${l.std} من 6</td><td style="color:var(--ink2)">${esc(l.why)}</td></tr>`).join(""):`<tr><td colspan="7" class="empty">لا قرارات بعد. اعتمد قرارًا من قائمة التجديد.</td></tr>`}
+const CO=[{n:"شركة توصيل أ",bikes:120,km:140,night:35,young:48,brake:3.1,score:118,g:"raise",t:"ارفع + شروط سلامة",act:"رفع 15% واشتراط تدريب سلامة وتنبيه سرعة",after:104},
+ {n:"شركة توصيل ب",bikes:45,km:95,night:12,young:22,brake:1.4,score:88,g:"keep",t:"أبقِها",act:"لا تغيير، ومراقبة قبل التجديد",after:88},
+ {n:"شركة توصيل ج",bikes:300,km:180,night:52,young:61,brake:4.6,score:137,g:"deduct",t:"ارفع + تحمّل",act:"رفع 20% (السقف) وتحمّل أعلى لكل حادث، ومراجعة بعد 3 أشهر",after:109}];
+$("cos").innerHTML=CO.map(f=>{const row=(k,v,mx,u,h)=>`<div class="frow"><span>${k}</span><span class="tr"><b class="${v>=h?"hot":""}" style="width:${Math.min(100,v/mx*100)}%"></b></span><span class="n">${v}${u}</span></div>`;
+ return `<article class="co"><div class="fh"><div><h3>${f.n}</h3><div class="sub">${f.bikes} دراجة · بلا تاريخ مطالبات</div></div><span class="d"><i style="background:${DEC[f.g].c}"></i>${f.t}</span></div>
+ <div style="display:flex;align-items:baseline;gap:10px"><span class="big" style="color:${f.score>100?"var(--bad)":"var(--ok)"}">${f.score}</span><span style="color:var(--ink2);font-size:13px">الكلفة المتوقعة لكل 100 ريال قسط ${f.after!==f.score?`← بعد القرار <b style="color:var(--ink)">${f.after}</b>`:""}</span></div>
+ <div style="display:grid;gap:6px">${row("كم يوميًا لكل دراجة",f.km,200,"",150)}${row("قيادة ليلية",f.night,100,"%",40)}${row("سائقون تحت 25",f.young,100,"%",50)}${row("فرملة قوية لكل 100 كم",f.brake,6,"",4)}</div>
+ <div class="decbox" style="margin:0"><i style="background:${DEC[f.g].c}"></i><b>قرار بوصلة</b><p>${f.act}</p></div></article>`}).join("");
+let tm;function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>$("toast").hidden=true,2600)}
+document.querySelectorAll(".tabs [data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs [data-t]").forEach(x=>x.classList.toggle("on",x===b));["reg","co","log"].forEach(k=>$("v-"+k).hidden=b.dataset.t!==k);if(b.dataset.t==="log")logView()});
+$("theme").onclick=()=>{const h=document.documentElement,c=h.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");h.dataset.theme=c==="dark"?"light":"dark"};
+let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$("q").value;st.page=0;draw()},120)};
+$("sort").onchange=()=>{st.sort=$("sort").value;st.page=0;draw()};
+addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea")||$("v-reg").hidden)return;const v=filtered(),i=v.findIndex(r=>r.id===sel);
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const j=Math.max(0,Math.min(v.length-1,i+(e.key==="ArrowDown"?1:-1)));if(v[j]){sel=v[j].id;st.page=Math.floor(j/PER);draw(false)}}});
+function draw(){draft=draft&&draft.id===sel?draft:null;figs();seg();activeTags();table(filtered());fileView()}
+draw();
+MS.push({h:`أهلًا. هذه دورة تجديد ديسمبر: ${num(ALL.length)} عميل. رتّبت القائمة حسب الأثر المالي، وأول عميل مفتوح أمامك. اسألني عن أي قرار، أو اطلب تصفية القائمة.`});drawMsgs();
 }
 </script>
